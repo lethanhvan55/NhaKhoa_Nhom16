@@ -26,14 +26,15 @@ public class MainFrame extends JFrame {
     private JLabel lblTenNguoiDung;
     private JLabel lblVaiTro;
 
-    // Khai báo tham chiếu trực tiếp đến các Panel cần đồng bộ dữ liệu
     private TiepNhanLichHenPanel pnlTiepNhanLichHen;
     private CheckInPanel pnlCheckIn;
     private HoSoBenhNhanPanel pnlHoSoBenhNhan;
     private TaoHoaDonPanel pnlTaoHoaDon;
     private HomePanel pnlTrangChu;
     private PhanCongNhanVienPanel pnlPhanCongNhanVien;
+    private XemLichLamViecPanel pnlXemLichLamViec;
     private KetCaPanel pnlKetCa;
+    private TaiKhoanPanel pnlTaiKhoan;
 
     private String maNVHienTai;
 
@@ -83,16 +84,18 @@ public class MainFrame extends JFrame {
         pnlTaoHoaDon = new TaoHoaDonPanel();
         pnlNoiDung.add(pnlTaoHoaDon, "Tạo hóa đơn");
 
-        // Khởi tạo và gán biến cho Tiếp nhận lịch hẹn (Truyền 'this' vào)
         pnlTiepNhanLichHen = new TiepNhanLichHenPanel(this);
         pnlNoiDung.add(pnlTiepNhanLichHen, "Tiếp nhận lịch hẹn");
 
-        // Khởi tạo và gán biến cho Check In (Truyền 'this' vào)
         pnlCheckIn = new CheckInPanel(this);
         pnlNoiDung.add(pnlCheckIn, "Check In");
 
         pnlPhanCongNhanVien = new PhanCongNhanVienPanel();
         pnlNoiDung.add(pnlPhanCongNhanVien, "Phân công nhân viên");
+
+        pnlXemLichLamViec = new XemLichLamViecPanel();
+        pnlNoiDung.add(pnlXemLichLamViec, "Xem lịch làm việc");
+
         pnlKetCa = new KetCaPanel();
         pnlNoiDung.add(pnlKetCa, "Kết ca");
 
@@ -101,7 +104,8 @@ public class MainFrame extends JFrame {
         pnlNoiDung.add(new PhongDieuTriPanel(), "Phòng điều trị");
         pnlNoiDung.add(new VatTuPanel(), "Vật tư");
         pnlNoiDung.add(new NhanVienPanel(), "Nhân viên");
-        pnlNoiDung.add(new TaiKhoanPanel(), "Tài khoản");
+        pnlTaiKhoan = new TaiKhoanPanel();
+        pnlNoiDung.add(pnlTaiKhoan, "Tài khoản");
         pnlNoiDung.add(new TraCuuHoaDonPanel(), "Tra cứu hóa đơn");
         pnlNoiDung.add(new KhuyenMaiPanel(), "Khuyến mãi");
         pnlNoiDung.add(new HoTroPanel(), "Hỗ trợ");
@@ -123,6 +127,9 @@ public class MainFrame extends JFrame {
         if (pnlMenu != null) {
             pnlMenu.capNhatThongTinNguoiDung(tenNguoiDung, vaiTro);
         }
+        if (pnlTaiKhoan != null) {
+            pnlTaiKhoan.apDungPhanQuyen(vaiTro);
+        }
     }
 
     private JPanel taoManHinhTam(String tenManHinh) {
@@ -142,7 +149,6 @@ public class MainFrame extends JFrame {
     public void hienThiManHinh(String tenManHinh) {
         clNoiDung.show(pnlNoiDung, tenManHinh);
 
-        // Kích hoạt làm mới dữ liệu tự động khi người dùng bấm chuyển tab
         if ("Tiếp nhận lịch hẹn".equals(tenManHinh)) {
             if (pnlTiepNhanLichHen != null) {
                 pnlTiepNhanLichHen.refreshData();
@@ -163,8 +169,11 @@ public class MainFrame extends JFrame {
             if (pnlPhanCongNhanVien != null) {
                 pnlPhanCongNhanVien.refreshData();
             }
-        }
-        else if ("Kết ca".equals(tenManHinh)) {
+        } else if ("Xem lịch làm việc".equals(tenManHinh)) {
+            if (pnlXemLichLamViec != null) {
+                pnlXemLichLamViec.loadDuLieu();
+            }
+        } else if ("Kết ca".equals(tenManHinh)) {
             if (pnlKetCa != null) {
                 pnlKetCa.refreshData();
             }
@@ -180,6 +189,7 @@ public class MainFrame extends JFrame {
     }
 
     public void dangXuat() {
+        PhienDangNhap.clear();
         dispose();
         new DangNhapPanel().setVisible(true);
     }
