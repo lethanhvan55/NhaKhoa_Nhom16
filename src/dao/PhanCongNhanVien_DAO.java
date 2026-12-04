@@ -2,57 +2,74 @@ package dao;
 
 import connectDB.ConnectDB;
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PhanCongNhanVien_DAO {
 
-    // Lấy danh sách phân công để đổ lên bảng
-    public List<Object[]> layDanhSachPhanCong() {
-        List<Object[]> danhSach = new ArrayList<>();
-        String sql = "SELECT llv.MaPhanCong, llv.NgayPhanCong, llv.CaLamViec, " +
-                "llv.MaNhanVien, nv.HoTen, llv.TrangThai, llv.GhiChu " +
-                "FROM LichLamViec llv JOIN NhanVien nv ON llv.MaNhanVien = nv.MaNV";
+    public static class LichTrucDTO {
+        public String maPhanCong;
+        public String maNV;
+        public String tenNV;
+        public String chucVu;
+        public String caLamViec;
+        public String trangThai;
+        public String ghiChu;
 
-        try (Connection conn = ConnectDB.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
+        public LichTrucDTO(String maPhanCong, String maNV, String tenNV, String chucVu,
+                           String caLamViec, String trangThai, String ghiChu) {
+            this.maPhanCong = maPhanCong;
+            this.maNV = maNV;
+            this.tenNV = tenNV;
+            this.chucVu = chucVu;
+            this.caLamViec = caLamViec;
+            this.trangThai = trangThai;
+            this.ghiChu = ghiChu;
+        }
+    }
 
-            while (rs != null && rs.next()) {
-                String maPC = rs.getString("MaPhanCong");
-                Date ngay = rs.getDate("NgayPhanCong");
-                String ca = rs.getString("CaLamViec");
-                String hienThiNV = rs.getString("MaNhanVien").trim() + " - " + rs.getString("HoTen").trim();
-                String trangThai = rs.getString("TrangThai");
-                String ghiChu = rs.getString("GhiChu");
+    public List<LichTrucDTO> getDanhSachNhanVienTrongCa(LocalDate ngayPhanCong, String caFilter) {
+        List<LichTrucDTO> ds = new ArrayList<>();
 
-                danhSach.add(new Object[] { maPC, ngay, ca, hienThiNV, trangThai, ghiChu });
+        StringBuilder sql = new StringBuilder(
+            "SELECT llv.MaPhanCong, nv.MaNV, nv.HoTen, nv.ChucVu, llv.CaLamViec, llv.TrangThai, ISNULL(llv.GhiChu, N'') AS GhiChu " +
+            "FROM LichLamViec llv " +
+            "JOIN NhanVien nv ON llv.MaNhanVien = nv.MaNV " +
+            "WHERE llv.NgayPhanCong = ? "
+        );
+
+        boolean locTheoCa = caFilter != null && !caFilter.equalsIgnoreCase("Tất cả");
+        if (locTheoCa) {
+            sql.append("AND llv.CaLamViec = ? ");
+        }
+        sql.append("ORDER BY llv.CaLamViec ASC, nv.MaNV ASC");
+
+        try {
+            Connection con = ConnectDB.getInstance().getConnection();
+            try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+                ps.setDate(1, Date.valueOf(ngayPhanCong));
+                if (locTheoCa) {
+                    ps.setString(2, caFilter);
+                }
+
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        ds.add(new LichTrucDTO(
+                            rs.getString("MaPhanCong"),
+                            rs.getString("MaNV"),
+                            rs.getString("HoTen"),
+                            rs.getString("ChucVu"),
+                            rs.getString("CaLamViec"),
+                            rs.getString("TrangThai"),
+                            rs.getString("GhiChu")
+                        ));
+                    }
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
-        return danhSach;
+        return ds;
     }
-
-    // Thêm phân công
-    public boolean themPhanCong(String maPC, java.sql.Date ngay, String caLam, String maNV, String trangThai, String ghiChu) {
-        String sql = "INSERT INTO LichLamViec (MaPhanCong, NgayPhanCong, CaLamViec, MaNhanVien, TrangThai, GhiChu) VALUES (?, ?, ?, ?, ?, ?)";
-        try (Connection conn = ConnectDB.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, maPC);
-            pstmt.setDate(2, ngay);
-            pstmt.setString(3, caLam);
-            pstmt.setString(4, maNV);
-            pstmt.setString(5, trangThai);
-            pstmt.setString(6, ghiChu.isEmpty() ? null : ghiChu);
-
-            return pstmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-
 }

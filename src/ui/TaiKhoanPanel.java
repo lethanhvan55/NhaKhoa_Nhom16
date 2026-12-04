@@ -385,10 +385,14 @@ public class TaiKhoanPanel extends JPanel {
     }
 
     public void apDungPhanQuyen(String role) {
-        this.currentUserRole = role;
+        if (role == null) {
+            return;
+        }
+        this.currentUserRole = role.trim();
 
-        switch (role) {
+        switch (this.currentUserRole) {
             case "Quản lý":
+            case "Quản trị viên":
                 setComponentEnabled(true);
                 break;
 
@@ -401,9 +405,6 @@ public class TaiKhoanPanel extends JPanel {
 
             case "Nha sĩ":
                 setComponentEnabled(false);
-                JOptionPane.showMessageDialog(this,
-                        "Bạn không có quyền truy cập chức năng Quản lý tài khoản!",
-                        "Hạn chế quyền", JOptionPane.ERROR_MESSAGE);
                 break;
 
             default:

@@ -31,7 +31,9 @@ import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.swing.FontIcon;
 
 import connectDB.ConnectDB;
+import dao.NhanVien_DAO;
 import dao.TaiKhoan_DAO;
+import model.NhanVien;
 import model.TaiKhoan;
 import utils.PhienDangNhap;
 
@@ -364,12 +366,6 @@ public class DangNhapPanel extends JFrame implements ActionListener {
                 TaiKhoan tk = tkDAO.checkLogin(user, pass);
 
                 if (tk != null) {
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Đăng nhập thành công với quyền: " + tk.getQuyen(),
-                            "Thông báo",
-                            JOptionPane.INFORMATION_MESSAGE
-                    );
                     String maNV = "";
 
                     if (tk.getMaNV() != null) {
@@ -386,9 +382,28 @@ public class DangNhapPanel extends JFrame implements ActionListener {
                         return;
                     }
 
-                    PhienDangNhap.setMaNV(maNV);
+                    NhanVien_DAO nvDAO = new NhanVien_DAO();
+                    NhanVien nv = nvDAO.getNhanVienTheoMa(maNV);
+                    String tenHienThi = (nv != null && nv.getHoTen() != null && !nv.getHoTen().trim().isEmpty())
+                            ? nv.getHoTen()
+                            : tk.getTenDangNhap();
+                    String chucVu = (nv != null && nv.getChucVu() != null && !nv.getChucVu().trim().isEmpty())
+                            ? nv.getChucVu()
+                            : tk.getQuyen();
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Đăng nhập thành công!\n"
+                                    + "Tên: " + tenHienThi + "\n"
+                                    + "Chức vụ: " + chucVu,
+                            "Thông báo",
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+
+                    PhienDangNhap.setPhien(maNV, tenHienThi, tk.getQuyen());
 
                     MainFrame view = new MainFrame(maNV);
+                    view.capNhatThongTinNguoiDung(tenHienThi, tk.getQuyen());
                     view.setVisible(true);
 
                     this.dispose();

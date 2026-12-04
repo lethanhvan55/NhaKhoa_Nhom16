@@ -45,6 +45,14 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
     private JPanel pnlMenuDichVu;
     private JPanel pnlMenuVatTu;
 
+    private JPanel sepTrangChu;
+    private JPanel sepLichHen;
+    private JPanel sepNhanVien;
+    private JPanel sepBenhNhan;
+    private JPanel sepDichVu;
+    private JPanel sepVatTu;
+    private JPanel sepHoaDon;
+
     private JLabel lblAvatar;
     private JLabel lblTenNguoiDung;
     private JLabel lblVaiTro;
@@ -66,6 +74,7 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
     private JButton btnTimKiemNhanVien;
     private JButton btnQuanLyNhanVien;
     private JButton btnPhanCong;
+    private JButton btnXemLichLamViec;
     private JButton btnTaiKhoan;
     private JButton btnThongKe;
     private JButton btnThongKeDoanhThu;
@@ -75,9 +84,6 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
     private JButton btnTimKiemBenhNhan;
     private JButton btnHoSoBenhNhan;
     private JButton btnKeHoachDieuTri;
-
-//    private JButton btnTimKiemPhongDieuTri;
-//    private JButton btnQuanLyPhongDieuTri;
 
     private JButton btnTimKiemDichVu;
     private JButton btnCapNhatDichVu;
@@ -168,8 +174,8 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         btnTrangChu = taoNutMenu("Trang chủ", FontAwesomeSolid.HOME);
 
         btnLichHen = taoNutMenu("Lịch hẹn ▼", FontAwesomeSolid.CALENDAR_ALT);
-        btnTiepNhanLichHen = taoNutCon("Tiếp nhận lịch hẹn",FontAwesomeSolid.CALENDAR_CHECK);
-        btnCheckIn = taoNutCon("Check In/Tìm kiếm",FontAwesomeSolid.CLIPBOARD_CHECK);
+        btnTiepNhanLichHen = taoNutCon("Tiếp nhận lịch hẹn", FontAwesomeSolid.CALENDAR_CHECK);
+        btnCheckIn = taoNutCon("Check In/Tìm kiếm", FontAwesomeSolid.CLIPBOARD_CHECK);
 
         pnlMenuLichHen = taoPanelMenuCon();
         pnlMenuLichHen.add(btnTiepNhanLichHen);
@@ -177,34 +183,36 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         pnlMenuLichHen.setVisible(false);
 
         btnNhanVien = taoNutMenu("Nhân viên ▼", FontAwesomeSolid.USERS);
-        btnTimKiemNhanVien = taoNutCon("Tìm kiếm nhân viên",FontAwesomeSolid.USER_SECRET);
-        btnQuanLyNhanVien = taoNutCon("Cập nhật nhân viên",FontAwesomeSolid.USER_TIE);
-        btnPhanCong = taoNutCon("Phân công nhân viên",FontAwesomeSolid.TASKS);
-        btnTaiKhoan = taoNutCon("Tài khoản",FontAwesomeSolid.USER_CIRCLE);
+        btnTimKiemNhanVien = taoNutCon("Tìm kiếm nhân viên", FontAwesomeSolid.USER_SECRET);
+        btnQuanLyNhanVien = taoNutCon("Cập nhật nhân viên", FontAwesomeSolid.USER_TIE);
+        btnPhanCong = taoNutCon("Phân công nhân viên", FontAwesomeSolid.TASKS);
+        btnXemLichLamViec = taoNutCon("Xem lịch làm việc", FontAwesomeSolid.CALENDAR_DAY);
+        btnTaiKhoan = taoNutCon("Tài khoản", FontAwesomeSolid.USER_CIRCLE);
         btnThongKe = taoNutCon("Thống kê ▼", FontAwesomeSolid.CHART_BAR);
-        btnThongKeDoanhThu = taoNutSubCon("Doanh thu",FontAwesomeSolid.MONEY_BILL);
-        btnThongKeDichVu = taoNutSubCon("Thống kê Dịch vụ",FontAwesomeSolid.CALCULATOR);
-        btnThongKeKhachHang = taoNutSubCon("Thống kê khách hàng",FontAwesomeSolid.USER_CIRCLE);
+        btnThongKeDoanhThu = taoNutSubCon("Doanh thu", FontAwesomeSolid.MONEY_BILL);
+        btnThongKeDichVu = taoNutSubCon("Thống kê Dịch vụ", FontAwesomeSolid.CALCULATOR);
+        btnThongKeKhachHang = taoNutSubCon("Thống kê khách hàng", FontAwesomeSolid.USER_CIRCLE);
 
         pnlMenuThongKe = taoPanelMenuCon();
         pnlMenuThongKe.add(btnThongKeDoanhThu);
         pnlMenuThongKe.add(btnThongKeDichVu);
         pnlMenuThongKe.add(btnThongKeKhachHang);
         pnlMenuThongKe.setVisible(false);
+
         pnlMenuNhanVien = taoPanelMenuCon();
         pnlMenuNhanVien.add(btnTimKiemNhanVien);
         pnlMenuNhanVien.add(btnQuanLyNhanVien);
         pnlMenuNhanVien.add(btnPhanCong);
+        pnlMenuNhanVien.add(btnXemLichLamViec);
         pnlMenuNhanVien.add(btnTaiKhoan);
         pnlMenuNhanVien.add(btnThongKe);
         pnlMenuNhanVien.add(pnlMenuThongKe);
         pnlMenuNhanVien.setVisible(false);
 
-
         btnBenhNhan = taoNutMenu("Bệnh nhân ▼", FontAwesomeSolid.FOLDER_OPEN);
-        btnTimKiemBenhNhan = taoNutCon("Tìm kiếm hồ sơ",FontAwesomeSolid.FOLDER_PLUS);
-        btnHoSoBenhNhan = taoNutCon("Cập nhật hồ sơ",FontAwesomeSolid.FOLDER_OPEN);
-        btnKeHoachDieuTri = taoNutCon("Kế hoạch điều trị",FontAwesomeSolid.CLIPBOARD_LIST);
+        btnTimKiemBenhNhan = taoNutCon("Tìm kiếm hồ sơ", FontAwesomeSolid.FOLDER_PLUS);
+        btnHoSoBenhNhan = taoNutCon("Cập nhật hồ sơ", FontAwesomeSolid.FOLDER_OPEN);
+        btnKeHoachDieuTri = taoNutCon("Kế hoạch điều trị", FontAwesomeSolid.CLIPBOARD_LIST);
 
         pnlMenuBenhNhan = taoPanelMenuCon();
         pnlMenuBenhNhan.add(btnTimKiemBenhNhan);
@@ -212,17 +220,11 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         pnlMenuBenhNhan.add(btnKeHoachDieuTri);
         pnlMenuBenhNhan.setVisible(false);
 
-//        btnDieuTri = taoNutMenu("Phòng điều trị ▼", FontAwesomeSolid.HOSPITAL);
-//        btnTimKiemPhongDieuTri = taoNutCon("Tìm kiếm phòng điều trị",FontAwesomeSolid.HOSPITAL_USER);
-//        btnQuanLyPhongDieuTri = taoNutCon("Cập nhật phòng điều trị",FontAwesomeSolid.HOSPITAL);
-
         pnlMenuDieuTri = taoPanelMenuCon();
-//        pnlMenuDieuTri.add(btnTimKiemPhongDieuTri);
-//        pnlMenuDieuTri.add(btnQuanLyPhongDieuTri);
         pnlMenuDieuTri.setVisible(false);
 
-        btnDichVu = taoNutMenu("Dịch vụ ▼",FontAwesomeSolid.TOOTH);
-        btnTimKiemDichVu = taoNutCon("Tìm kiếm dịch vụ",FontAwesomeSolid.TEETH_OPEN);
+        btnDichVu = taoNutMenu("Dịch vụ ▼", FontAwesomeSolid.TOOTH);
+        btnTimKiemDichVu = taoNutCon("Tìm kiếm dịch vụ", FontAwesomeSolid.TEETH_OPEN);
         btnCapNhatDichVu = taoNutCon("Cập nhật dịch vụ", FontAwesomeSolid.TOOTH);
 
         pnlMenuDichVu = taoPanelMenuCon();
@@ -230,8 +232,8 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         pnlMenuDichVu.add(btnCapNhatDichVu);
         pnlMenuDichVu.setVisible(false);
 
-        btnVatTu = taoNutMenu("Vật tư ▼",FontAwesomeSolid.BOXES);
-        btnTimKiemVatTu = taoNutCon("Tìm kiếm vật tư",FontAwesomeSolid.SEARCH_PLUS);
+        btnVatTu = taoNutMenu("Vật tư ▼", FontAwesomeSolid.BOXES);
+        btnTimKiemVatTu = taoNutCon("Tìm kiếm vật tư", FontAwesomeSolid.SEARCH_PLUS);
         btnCapNhatVatTu = taoNutCon("Cập nhật vật tư", FontAwesomeSolid.BOXES);
 
         pnlMenuVatTu = taoPanelMenuCon();
@@ -241,10 +243,9 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
 
         btnHoaDon = taoNutMenu("Hóa đơn ▼", FontAwesomeSolid.FILE_INVOICE_DOLLAR);
         btnTaoHoaDon = taoNutCon("Tạo hóa đơn", FontAwesomeSolid.CALENDAR_CHECK);
-        btnTraCuuHoaDon = taoNutCon("Tra cứu hóa đơn",FontAwesomeSolid.SEARCH);
-        btnKhuyenMai = taoNutCon("Khuyến mãi",FontAwesomeSolid.TAG);
+        btnTraCuuHoaDon = taoNutCon("Tra cứu hóa đơn", FontAwesomeSolid.SEARCH);
+        btnKhuyenMai = taoNutCon("Khuyến mãi", FontAwesomeSolid.TAG);
         btnKetCa = taoNutCon("Kết ca thu ngân", FontAwesomeSolid.MONEY_BILL);
-
 
         pnlMenuHoaDon = taoPanelMenuCon();
         pnlMenuHoaDon.add(btnTaoHoaDon);
@@ -255,36 +256,40 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
 
         btnHoTro = taoNutMenu("Hỗ trợ", FontAwesomeSolid.QUESTION_CIRCLE);
 
+        sepTrangChu = taoDuongKe();
+        sepLichHen = taoDuongKe();
+        sepNhanVien = taoDuongKe();
+        sepBenhNhan = taoDuongKe();
+        sepDichVu = taoDuongKe();
+        sepVatTu = taoDuongKe();
+        sepHoaDon = taoDuongKe();
+
         pnlDanhSachManHinh.add(btnTrangChu);
-        pnlDanhSachManHinh.add(taoDuongKe());
+        pnlDanhSachManHinh.add(sepTrangChu);
 
         pnlDanhSachManHinh.add(btnLichHen);
         pnlDanhSachManHinh.add(pnlMenuLichHen);
-        pnlDanhSachManHinh.add(taoDuongKe());
+        pnlDanhSachManHinh.add(sepLichHen);
 
         pnlDanhSachManHinh.add(btnNhanVien);
         pnlDanhSachManHinh.add(pnlMenuNhanVien);
-        pnlDanhSachManHinh.add(taoDuongKe());
+        pnlDanhSachManHinh.add(sepNhanVien);
 
         pnlDanhSachManHinh.add(btnBenhNhan);
         pnlDanhSachManHinh.add(pnlMenuBenhNhan);
-        pnlDanhSachManHinh.add(taoDuongKe());
-
-//        pnlDanhSachManHinh.add(btnDieuTri);
-//        pnlDanhSachManHinh.add(pnlMenuDieuTri);
-//        pnlDanhSachManHinh.add(taoDuongKe());
+        pnlDanhSachManHinh.add(sepBenhNhan);
 
         pnlDanhSachManHinh.add(btnDichVu);
         pnlDanhSachManHinh.add(pnlMenuDichVu);
-        pnlDanhSachManHinh.add(taoDuongKe());
+        pnlDanhSachManHinh.add(sepDichVu);
 
         pnlDanhSachManHinh.add(btnVatTu);
         pnlDanhSachManHinh.add(pnlMenuVatTu);
-        pnlDanhSachManHinh.add(taoDuongKe());
+        pnlDanhSachManHinh.add(sepVatTu);
 
         pnlDanhSachManHinh.add(btnHoaDon);
         pnlDanhSachManHinh.add(pnlMenuHoaDon);
-        pnlDanhSachManHinh.add(taoDuongKe());
+        pnlDanhSachManHinh.add(sepHoaDon);
 
         pnlDanhSachManHinh.add(btnHoTro);
     }
@@ -339,7 +344,7 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         return btn;
     }
 
-    private JButton taoNutCon(String tenNut,FontAwesomeSolid tenIcon) {
+    private JButton taoNutCon(String tenNut, FontAwesomeSolid tenIcon) {
         JButton btn = new JButton(tenNut);
         btn.setFont(new Font("Arial", Font.PLAIN, 13));
         btn.setForeground(mauTrang);
@@ -362,7 +367,7 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         return btn;
     }
 
-    private JButton taoNutSubCon(String tenNut,FontAwesomeSolid tenIcon) {
+    private JButton taoNutSubCon(String tenNut, FontAwesomeSolid tenIcon) {
         JButton btn = new JButton(tenNut);
         btn.setFont(new Font("Arial", Font.PLAIN, 13));
         btn.setForeground(mauTrang);
@@ -415,143 +420,105 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         if (o == btnTrangChu) {
             capNhatMauNut(btnTrangChu);
             parentView.hienThiManHinh("Trang chủ");
-        }
-        else if (o == btnLichHen) {
+        } else if (o == btnLichHen) {
             dangMoLichHen = !dangMoLichHen;
             capNhatMenuCon(pnlMenuLichHen, btnLichHen, dangMoLichHen, "Lịch hẹn");
             if (dangMoLichHen) capNhatMauNut(btnLichHen);
-        }
-
-        else if (o == btnTiepNhanLichHen) {
+        } else if (o == btnTiepNhanLichHen) {
             capNhatMauNut(btnTiepNhanLichHen);
             parentView.hienThiManHinh("Tiếp nhận lịch hẹn");
-        }
-        else if (o == btnCheckIn) {
+        } else if (o == btnCheckIn) {
             capNhatMauNut(btnCheckIn);
             parentView.hienThiManHinh("Check In");
-        }
-        else if (o == btnNhanVien) {
+        } else if (o == btnNhanVien) {
             dangMoNhanVien = !dangMoNhanVien;
             capNhatMenuCon(pnlMenuNhanVien, btnNhanVien, dangMoNhanVien, "Nhân viên");
             if (dangMoNhanVien) capNhatMauNut(btnNhanVien);
-        }
-        else if (o == btnQuanLyNhanVien) {
+        } else if (o == btnQuanLyNhanVien) {
             capNhatMauNut(btnQuanLyNhanVien);
             parentView.hienThiManHinh("Nhân viên");
-        }
-        else if (o == btnTimKiemNhanVien) {
+        } else if (o == btnTimKiemNhanVien) {
             capNhatMauNut(btnTimKiemNhanVien);
             parentView.hienThiManHinh("Tìm kiếm nhân viên");
-        }
-        else if (o == btnPhanCong) {
+        } else if (o == btnPhanCong) {
             capNhatMauNut(btnPhanCong);
             parentView.hienThiManHinh("Phân công nhân viên");
-        }
-        else if (o == btnTaiKhoan) {
+        } else if (o == btnXemLichLamViec) {
+            capNhatMauNut(btnXemLichLamViec);
+            parentView.hienThiManHinh("Xem lịch làm việc");
+        } else if (o == btnTaiKhoan) {
             capNhatMauNut(btnTaiKhoan);
             parentView.hienThiManHinh("Tài khoản");
-        }
-        else if (o == btnThongKe) {
+        } else if (o == btnThongKe) {
             dangMoThongKe = !dangMoThongKe;
             capNhatMenuCon(pnlMenuThongKe, btnThongKe, dangMoThongKe, "Thống kê");
             if (dangMoThongKe) capNhatMauNut(btnThongKe);
-        }
-        else if (o == btnThongKeDoanhThu) {
+        } else if (o == btnThongKeDoanhThu) {
             capNhatMauNut(btnThongKeDoanhThu);
             parentView.hienThiManHinh("Thống kê doanh thu");
-        }
-        else if (o == btnThongKeDichVu) {
+        } else if (o == btnThongKeDichVu) {
             capNhatMauNut(btnThongKeDichVu);
             parentView.hienThiManHinh("Thống kê dịch vụ");
-        }
-        else if (o == btnThongKeKhachHang) {
+        } else if (o == btnThongKeKhachHang) {
             capNhatMauNut(btnThongKeKhachHang);
             parentView.hienThiManHinh("Thống kê khách hàng");
-        }
-        else if (o == btnBenhNhan) {
+        } else if (o == btnBenhNhan) {
             dangMoBenhNhan = !dangMoBenhNhan;
             capNhatMenuCon(pnlMenuBenhNhan, btnBenhNhan, dangMoBenhNhan, "Bệnh nhân");
             if (dangMoBenhNhan) capNhatMauNut(btnBenhNhan);
-        }
-        else if (o == btnTimKiemBenhNhan) {
+        } else if (o == btnTimKiemBenhNhan) {
             capNhatMauNut(btnTimKiemBenhNhan);
             parentView.hienThiManHinh("Tìm kiếm bệnh nhân");
-        }
-        else if (o == btnHoSoBenhNhan) {
+        } else if (o == btnHoSoBenhNhan) {
             capNhatMauNut(btnHoSoBenhNhan);
             parentView.hienThiManHinh("Hồ sơ bệnh nhân");
-        }
-        else if (o == btnKeHoachDieuTri) {
+        } else if (o == btnKeHoachDieuTri) {
             capNhatMauNut(btnKeHoachDieuTri);
             parentView.hienThiManHinh("Kế hoạch điều trị");
-        }
-        else if (o == btnDieuTri) {
+        } else if (o == btnDieuTri) {
             dangMoDieuTri = !dangMoDieuTri;
             capNhatMenuCon(pnlMenuDieuTri, btnDieuTri, dangMoDieuTri, "Phòng điều trị");
             if (dangMoDieuTri) capNhatMauNut(btnDieuTri);
-        }
-//        else if (o == btnTimKiemPhongDieuTri) {
-//            capNhatMauNut(btnTimKiemPhongDieuTri);
-//            parentView.hienThiManHinh("Tìm kiếm phòng điều trị");
-//        }
-//        else if (o == btnQuanLyPhongDieuTri) {
-//            capNhatMauNut(btnQuanLyPhongDieuTri);
-//            parentView.hienThiManHinh("Phòng điều trị");
-//        }
-        else if (o == btnDichVu) {
+        } else if (o == btnDichVu) {
             dangMoDichVu = !dangMoDichVu;
             capNhatMenuCon(pnlMenuDichVu, btnDichVu, dangMoDichVu, "Dịch Vụ");
             if (dangMoDichVu) capNhatMauNut(btnDichVu);
-        }
-
-        else if (o == btnTimKiemDichVu) {
+        } else if (o == btnTimKiemDichVu) {
             capNhatMauNut(btnTimKiemDichVu);
             parentView.hienThiManHinh("Tìm kiếm dịch vụ");
-        }
-        else if (o == btnCapNhatDichVu) {
+        } else if (o == btnCapNhatDichVu) {
             capNhatMauNut(btnCapNhatDichVu);
             parentView.hienThiManHinh("Dịch vụ");
-        }
-        else if (o == btnVatTu) {
+        } else if (o == btnVatTu) {
             dangMoVatTu = !dangMoVatTu;
             capNhatMenuCon(pnlMenuVatTu, btnVatTu, dangMoVatTu, "Vật tư");
             if (dangMoVatTu) capNhatMauNut(btnVatTu);
-        }
-
-        else if (o == btnTimKiemVatTu) {
+        } else if (o == btnTimKiemVatTu) {
             capNhatMauNut(btnTimKiemVatTu);
             parentView.hienThiManHinh("Tìm kiếm vật tư");
-        }
-        else if (o == btnCapNhatVatTu) {
+        } else if (o == btnCapNhatVatTu) {
             capNhatMauNut(btnCapNhatVatTu);
             parentView.hienThiManHinh("Vật tư");
-        }
-        else if (o == btnHoaDon) {
+        } else if (o == btnHoaDon) {
             dangMoHoaDon = !dangMoHoaDon;
             capNhatMenuCon(pnlMenuHoaDon, btnHoaDon, dangMoHoaDon, "Hóa Đơn");
             if (dangMoHoaDon) capNhatMauNut(btnHoaDon);
-        }
-        else if (o == btnTaoHoaDon) {
+        } else if (o == btnTaoHoaDon) {
             capNhatMauNut(btnTaoHoaDon);
             parentView.hienThiManHinh("Tạo hóa đơn");
-        }
-        else if (o == btnTraCuuHoaDon) {
+        } else if (o == btnTraCuuHoaDon) {
             capNhatMauNut(btnTraCuuHoaDon);
             parentView.hienThiManHinh("Tra cứu hóa đơn");
-        }
-        else if (o == btnKhuyenMai) {
+        } else if (o == btnKhuyenMai) {
             capNhatMauNut(btnKhuyenMai);
             parentView.hienThiManHinh("Khuyến mãi");
-        }
-        else if (o == btnKetCa) {
+        } else if (o == btnKetCa) {
             capNhatMauNut(btnKetCa);
             parentView.hienThiManHinh("Kết ca");
-        }
-        else if (o == btnHoTro) {
+        } else if (o == btnHoTro) {
             capNhatMauNut(btnHoTro);
             parentView.hienThiManHinh("Hỗ trợ");
-        }
-        else if (o == btnThoat) {
+        } else if (o == btnThoat) {
             int luaChon = JOptionPane.showConfirmDialog(
                     this,
                     "Bạn có chắc chắn muốn đăng xuất?",
@@ -567,6 +534,150 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
     public void capNhatThongTinNguoiDung(String tenNguoiDung, String vaiTro) {
         lblTenNguoiDung.setText(tenNguoiDung);
         lblVaiTro.setText(vaiTro);
+        apDungPhanQuyen(vaiTro);
+    }
+
+    public void apDungPhanQuyen(String vaiTro) {
+        if (vaiTro == null) {
+            return;
+        }
+        String role = vaiTro.trim();
+
+        setAllMenusVisible(false);
+        btnTrangChu.setVisible(true);
+        btnHoTro.setVisible(true);
+
+        pnlMenuLichHen.setVisible(false);
+        pnlMenuNhanVien.setVisible(false);
+        pnlMenuBenhNhan.setVisible(false);
+        pnlMenuDieuTri.setVisible(false);
+        pnlMenuDichVu.setVisible(false);
+        pnlMenuVatTu.setVisible(false);
+        pnlMenuHoaDon.setVisible(false);
+        pnlMenuThongKe.setVisible(false);
+
+        if ("Quản lý".equalsIgnoreCase(role) || "Quản trị viên".equalsIgnoreCase(role)) {
+            btnNhanVien.setVisible(true);
+            btnTimKiemNhanVien.setVisible(true);
+            btnQuanLyNhanVien.setVisible(true);
+            btnPhanCong.setVisible(true);
+            btnXemLichLamViec.setVisible(true);
+            btnTaiKhoan.setVisible(true);
+            btnThongKe.setVisible(true);
+            btnThongKeDoanhThu.setVisible(true);
+            btnThongKeDichVu.setVisible(true);
+            btnThongKeKhachHang.setVisible(true);
+
+            btnDichVu.setVisible(true);
+            btnTimKiemDichVu.setVisible(true);
+            btnCapNhatDichVu.setVisible(true);
+
+            btnVatTu.setVisible(true);
+            btnTimKiemVatTu.setVisible(true);
+            btnCapNhatVatTu.setVisible(true);
+
+            btnHoaDon.setVisible(true);
+            btnTaoHoaDon.setVisible(false);
+            btnTraCuuHoaDon.setVisible(true);
+            btnKhuyenMai.setVisible(true);
+            btnKetCa.setVisible(false);
+
+        } else if ("Lễ tân".equalsIgnoreCase(role)) {
+            btnLichHen.setVisible(true);
+            btnTiepNhanLichHen.setVisible(true);
+            btnCheckIn.setVisible(true);
+
+            btnNhanVien.setVisible(true);
+            btnTimKiemNhanVien.setVisible(false);
+            btnQuanLyNhanVien.setVisible(false);
+            btnPhanCong.setVisible(false);
+            btnTaiKhoan.setVisible(false);
+            btnThongKe.setVisible(false);
+            btnXemLichLamViec.setVisible(true);
+
+            btnHoaDon.setVisible(true);
+            btnTaoHoaDon.setVisible(true);
+            btnTraCuuHoaDon.setVisible(true);
+            btnKhuyenMai.setVisible(true);
+            btnKetCa.setVisible(true);
+
+            btnBenhNhan.setVisible(true);
+            btnTimKiemBenhNhan.setVisible(true);
+            btnHoSoBenhNhan.setVisible(false);
+            btnKeHoachDieuTri.setVisible(false);
+
+        } else if ("Nha sĩ".equalsIgnoreCase(role)) {
+            btnNhanVien.setVisible(true);
+            btnTimKiemNhanVien.setVisible(false);
+            btnQuanLyNhanVien.setVisible(false);
+            btnPhanCong.setVisible(false);
+            btnTaiKhoan.setVisible(false);
+            btnThongKe.setVisible(false);
+            btnXemLichLamViec.setVisible(true);
+
+            btnBenhNhan.setVisible(true);
+            btnTimKiemBenhNhan.setVisible(true);
+            btnHoSoBenhNhan.setVisible(true);
+            btnKeHoachDieuTri.setVisible(true);
+        }
+
+        capNhatDuongKeTheoNutCha();
+
+        capNhatMauNut(btnTrangChu);
+        if (parentView != null) {
+            parentView.hienThiManHinh("Trang chủ");
+        }
+        pnlDanhSachManHinh.revalidate();
+        pnlDanhSachManHinh.repaint();
+    }
+
+    private void capNhatDuongKeTheoNutCha() {
+        if (sepTrangChu != null) sepTrangChu.setVisible(btnTrangChu.isVisible());
+        if (sepLichHen != null) sepLichHen.setVisible(btnLichHen.isVisible());
+        if (sepNhanVien != null) sepNhanVien.setVisible(btnNhanVien.isVisible());
+        if (sepBenhNhan != null) sepBenhNhan.setVisible(btnBenhNhan.isVisible());
+        if (sepDichVu != null) sepDichVu.setVisible(btnDichVu.isVisible());
+        if (sepVatTu != null) sepVatTu.setVisible(btnVatTu.isVisible());
+        if (sepHoaDon != null) sepHoaDon.setVisible(btnHoaDon.isVisible());
+    }
+
+    private void setAllMenusVisible(boolean visible) {
+        btnTrangChu.setVisible(visible);
+        btnLichHen.setVisible(visible);
+        btnTiepNhanLichHen.setVisible(visible);
+        btnCheckIn.setVisible(visible);
+
+        btnNhanVien.setVisible(visible);
+        btnTimKiemNhanVien.setVisible(visible);
+        btnQuanLyNhanVien.setVisible(visible);
+        btnPhanCong.setVisible(visible);
+        btnXemLichLamViec.setVisible(visible);
+        btnTaiKhoan.setVisible(visible);
+        btnThongKe.setVisible(visible);
+        btnThongKeDoanhThu.setVisible(visible);
+        btnThongKeDichVu.setVisible(visible);
+        btnThongKeKhachHang.setVisible(visible);
+
+        btnBenhNhan.setVisible(visible);
+        btnTimKiemBenhNhan.setVisible(visible);
+        btnHoSoBenhNhan.setVisible(visible);
+        btnKeHoachDieuTri.setVisible(visible);
+
+        btnDichVu.setVisible(visible);
+        btnTimKiemDichVu.setVisible(visible);
+        btnCapNhatDichVu.setVisible(visible);
+
+        btnVatTu.setVisible(visible);
+        btnTimKiemVatTu.setVisible(visible);
+        btnCapNhatVatTu.setVisible(visible);
+
+        btnHoaDon.setVisible(visible);
+        btnTaoHoaDon.setVisible(visible);
+        btnTraCuuHoaDon.setVisible(visible);
+        btnKhuyenMai.setVisible(visible);
+        btnKetCa.setVisible(visible);
+
+        btnHoTro.setVisible(visible);
     }
 
     private void taoNutDangXuat() {
