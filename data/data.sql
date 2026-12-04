@@ -83,33 +83,34 @@ VALUES
 GO
 
 
+
 -- =========================================================
--- 5. DỮ LIỆU VẬT TƯ (Mã định dạng VTxxxx)
+-- 5. DU LIEU VAT TU
 -- =========================================================
 INSERT INTO VatTu
-    (MaVT, TenVatTu, DonViTinh, SoLuongTon, SoLuongToiThieu, HanSuDung, MoTa, HinhAnh)
+    (MaVT, TenVatTu, DonViTinh, SoLuongTon,
+     SoLuongToiThieu, HanSuDung, MoTa, HinhAnh)
 VALUES
-('VT0001', N'Thuốc tê dạng ống Lignocaine', N'Ống', 150, 20, '2028-12-31', N'Thuốc tê sử dụng khi tiểu phẫu', N'images/thuoc_te.png'),
-('VT0002', N'Chất trám Composite', N'Tuýp', 30, 5, '2027-06-30', N'Vật liệu trám răng thẩm mỹ', N'images/composite.png'),
-('VT0003', N'Bông gòn y tế', N'Gói', 200, 30, NULL, N'Dụng cụ sát khuẩn và cầm máu', N'images/bong_gon.png'),
-('VT0004', N'Kim tiêm nha khoa', N'Cái', 500, 50, '2029-01-01', N'Kim tiêm dùng một lần', N'images/kim_tiem.png'),
-('VT0005', N'Khẩu trang y tế', N'Hộp', 50, 10, NULL, N'Vật tư bảo hộ y tế', N'images/khau_trang.png'),
+-- Thuoc te
+('VT0001', N'Thuốc tê dạng ống Lignocaine', N'Ống', 150, 20, '2028-12-31',N'Thuốc tê sử dụng trong quá trình tiểu phẫu nha khoa', N'img/thuocte.jpg'),
+-- Vat lieu tram rang
+('VT0002', N'Chất trám Composite',N'Tuýp', 30, 5, '2027-06-30',N'Vật liệu dùng trong dịch vụ trám răng thẩm mỹ', N'img/composite.jpg'),
 
-('VT0006', N'Bông gòn y tế', N'Gói', 40, 10, NULL, N'Dụng cụ sát khuẩn và cầm máu', N'img/Bonggon.jpg'),
-('VT0007', N'Chỉ nha khoa', N'Cuộn', 120, 25, '2030-05-20', N'Vật liệu vệ sinh kẽ răng', N'img/Chinhakhoa.jpg'),
+-- Gang tay
+('VT0003', N'Găng tay y tế', N'Đôi', 100, 20, '2028-12-31', N'Găng tay bảo hộ sử dụng trong quá trình khám và điều trị', N'img/gangtay.jpg'),
+-- Kim tiem
+('VT0004', N'Kim tiêm nha khoa',N'Cái', 500, 50, '2029-01-01',N'Kim tiêm nha khoa sử dụng một lần', N'img/kimtiem.jpg'),
+-- Khau trang
+('VT0005', N'Khẩu trang y tế',N'Hộp', 50, 10, '2028-12-31',N'Khẩu trang bảo hộ dành cho nhân viên nha khoa',N'img/khautrang.jpg'),
+-- Bong gon
+('VT0006', N'Bông gòn y tế',N'Gói', 40, 10, '2028-12-31', N'Bông gòn dùng để sát khuẩn và cầm máu', N'img/bonggon.jpg'),
+
+-- Chi nha khoa
+('VT0007', N'Chỉ nha khoa', N'Cuộn', 120, 25, '2030-05-20', N'Vật liệu hỗ trợ vệ sinh và chăm sóc răng miệng', N'img/Chinhakhoa.jpg'),
+-- Dung dich sat trung
 ('VT0008', N'Dung dịch sát trùng', N'Lọ', 60, 15, '2028-08-10', N'Dung dịch sát khuẩn dụng cụ và bề mặt', N'img/Dungdichsatkhuan.jpg');
 GO
-GO
-UPDATE VatTu SET HinhAnh = 'img/thuocte.jpg' WHERE MaVT = 'VT0001';
-UPDATE VatTu SET HinhAnh = 'img/composite.jpg' WHERE MaVT = 'VT0002';
-UPDATE VatTu SET HinhAnh = 'img/bonggon.jpg' WHERE MaVT = 'VT0003';
-UPDATE VatTu SET HinhAnh = 'img/kimtiem.jpg' WHERE MaVT = 'VT0004';
-UPDATE VatTu SET HinhAnh = 'img/khautrang.jpg' WHERE MaVT = 'VT0005';
-GO
-UPDATE VatTu SET HinhAnh = 'img/gangtay.jpg' WHERE MaVT = 'VT0003';
-GO
-UPDATE VatTu SET TenVatTu = N'Găng Tay Y Tế ' WHERE MaVT = 'VT0003';
-GO
+
 
 
 -- =========================================================
@@ -117,54 +118,82 @@ GO
 -- =========================================================
 INSERT INTO KhuyenMai (MaKM, MaThayThe, TenKM, NgayBatDau, NgayKetThuc,GiaTriToiThieu, ChietKhau, SoLuong, TrangThai)
 VALUES
-('KM0001', 'CAOVOI15', N'Ưu đãi tháng 10','2026-10-01', '2026-10-31', 500000, 15.00, 100, N'Đang áp dụng'),
+('KM0001', 'CAOVOI15', N'Ưu đãi tháng 10','2026-01-01', '2026-10-31', 500000, 15.00, 100, N'Hết hạn'),
 
-('KM0002', 'KHAITRUONG10', N'Ưu đãi hóa đơn lớn','2026-10-01', '2026-11-30', 1000000, 10.00, 200, N'Đang áp dụng'),
+('KM0002', 'KHAITRUONG10', N'Ưu đãi hóa đơn lớn','2026-01-01', '2026-11-30', 1000000, 10.00, 200, N'Hết hạn'),
 
 ('KM0003', 'KHACHMOI05', N'Ưu đãi khách hàng mới','2026-10-01', '2026-12-31', 300000, 5.00, 150, N'Đang áp dụng');
 GO
--- =========================================================
--- 7. DU LIEU KE HOACH DIEU TRI
--- =========================================================
-INSERT INTO KeHoachDieuTri
-    (MaKeHoach, MaBenhNhan, ChanDoan, NgayBatDau, NgayKetThuc, ChiPhiDuKien, TrangThai)
-VALUES
-('KH0001', 'BN0001', N'Sâu răng hàm số 6, viêm nướu nhẹ', '2026-04-01', '2026-04-10', 600000, N'Đang thực hiện'),
-('KH0002', 'BN0002', N'Răng khôn mọc lệch gây đau', '2026-04-05', '2026-04-06', 1500000, N'Hoàn thành');
-GO
+
 
 -- =========================================================
--- 8. DU LIEU HO SO BENH NHAN
+-- 7. DU LIEU HO SO BENH NHAN
 -- =========================================================
 INSERT INTO HoSoBenhNhan
-    (MaHoSo, MaBenhNhan, MaNV, MaKeHoach, NgayKham, TinhTrangRangMieng, ChanDoan, PhuongPhapDieuTri, TienSuBenh, DiUng, BenhLyNen, NguoiLienHe, SoDTNLH, GhiChu)
+    (MaHoSo, MaBenhNhan, MaNV, NgayKham,
+     TinhTrangRangMieng, ChanDoan, PhuongPhapDieuTri,
+     TienSuBenh, DiUng, BenhLyNen, NguoiLienHe, SoDTNLH, GhiChu)
 VALUES
-('HS0001', 'BN0001', 'NV0002', 'KH0001', '2026-04-01', N'Nhiều vôi răng, có lỗ sâu ở răng hàm dưới', N'Sâu ngà nông', N'Cạo vôi răng và trám răng Composite', N'Không', N'Không', N'Không', N'Nguyễn Văn Ba', '0901234567', N'Bệnh nhân nhạy cảm với ê buốt'),
-('HS0002', 'BN0002', 'NV0003', 'KH0002', '2026-04-05', N'Răng số 8 hàm dưới mọc ngang', N'Viêm lợi trùm do răng khôn', N'Tiểu phẫu nhổ răng khôn', N'Không', N'Kháng sinh Penicillin', N'Huyết áp nhẹ', N'Trần Thị Hoa', '0901234568', N'Đã uống thuốc giảm đau trước khi đến');
+('HS0001', 'BN0001', 'NV0002', '2026-04-01',
+ N'Nhiều vôi răng, có lỗ sâu ở răng hàm dưới',
+ N'Sâu ngà nông', N'Cạo vôi răng và trám răng Composite',
+ N'Không', N'Không', N'Không', N'Nguyễn Văn Ba',
+ '0901234567', N'Bệnh nhân nhạy cảm với ê buốt'),
+
+('HS0002', 'BN0002', 'NV0003', '2026-04-05',
+ N'Răng số 8 hàm dưới mọc ngang',
+ N'Viêm lợi trùm do răng khôn',
+ N'Tiểu phẫu nhổ răng khôn',
+ N'Không', N'Kháng sinh Penicillin', N'Huyết áp nhẹ',
+ N'Trần Thị Hoa', '0901234568',
+ N'Đã uống thuốc giảm đau trước khi đến');
+GO
+-- =========================================================
+-- 8. DU LIEU KE HOACH DIEU TRI
+-- =========================================================
+INSERT INTO KeHoachDieuTri
+    (MaKeHoach, MaHoSo, ChanDoan, NgayBatDau, NgayKetThuc, ChiPhiDuKien, TrangThai)
+VALUES
+('KH0001', 'HS0001', N'Sâu răng hàm số 6, viêm nướu nhẹ',
+ '2026-04-01', '2026-04-10', 600000, N'Đang thực hiện'),
+
+('KH0002', 'HS0002', N'Răng khôn mọc lệch gây đau',
+ '2026-04-05', '2026-04-06', 1500000, N'Hoàn thành');
 GO
 
 -- =========================================================
--- 9. DU LIEU LICH LAM VIEC
+-- 9. DU LIEU LICH HEN
 -- =========================================================
-INSERT INTO LichLamViec (MaPhanCong, NgayPhanCong, CaLamViec, MaNhanVien, TrangThai, GhiChu)
+INSERT INTO LichHen (MaLichHen, MaBenhNhan, MaHoSo, MaDichVu,MaPhong, MaNV, NgayHen, GioHen, TrangThai, GhiChu)
 VALUES
-('PC0001', '2026-04-01', N'Ca sáng (07:30 - 11:30)', 'NV0002', N'Đã phân công', N'Trực phòng P00003'),
-('PC0002', '2026-04-05', N'Ca chiều (13:30 - 17:30)', 'NV0003', N'Đã phân công', N'Trực phòng P00002');
+('LH0001', 'BN0001', 'HS0001', 'DV0002','P00003', 'NV0002', '2026-04-01', '2026-04-01 09:00:00',N'Hoàn thành', N'Cạo vôi răng thành công'),
+('LH0002', 'BN0002', 'HS0002', 'DV0005','P00002', 'NV0003', '2026-04-05', '2026-04-05 14:00:00',N'Hoàn thành', N'Tiểu phẫu nhổ răng khôn thành công');
 GO
 
 -- =========================================================
--- 10. DU LIEU LICH HEN
+-- 10. DU LIEU LICH LAM VIEC
 -- =========================================================
-INSERT INTO LichHen
-    (MaLichHen, MaBenhNhan, MaDichVu, MaPhong, MaNV, NgayHen, GioHen, TrangThai, GhiChu)
+INSERT INTO LichLamViec
+    (MaPhanCong, NgayPhanCong, CaLamViec, MaNhanVien, TrangThai, GhiChu)
 VALUES
-('LH0001', 'BN0001', 'DV0002', 'P00003', 'NV0002', '2026-04-01', '2026-04-01 09:00:00', N'Hoàn thành', N'Khách đến đúng giờ'),
-('LH0002', 'BN0002', 'DV0005', 'P00002', 'NV0003', '2026-04-05', '2026-04-05 14:00:00', N'Hoàn thành', N'Tiểu phẫu thành công');
+-- Ngày 01/04/2026
+('PC0001', '2026-04-01', N'Ca sáng (07:30 - 11:30)','NV0002', N'Đã phân công', N'Trực phòng P00003'),
+-- Ngày 05/04/2026
+('PC0002', '2026-04-05', N'Ca chiều (13:30 - 17:30)','NV0003', N'Đã phân công', N'Trực phòng P00002'),
+-- Ngày 03/12/2026
+('PC0003', '2026-12-03', N'Ca sáng (07:30 - 11:30)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0004', '2026-12-03', N'Ca chiều (13:30 - 17:30)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0005', '2026-12-03', N'Ca tối (18:00 - 21:00)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+-- Ngày 13/12/2026
+('PC0006', '2026-12-04', N'Ca sáng (07:30 - 11:30)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0007', '2026-12-04', N'Ca chiều (13:30 - 17:30)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0008', '2026-12-04', N'Ca tối (18:00 - 21:00)','NV0004', N'Đã phân công', N'Trực quầy thu ngân');
 GO
+
 
 -- =========================================================
 -- 11. DU LIEU PHIEU NHAP HANG
--- Gán mã rõ ràng vì bảng không được xác nhận có trigger tự sinh mã
+
 -- =========================================================
 INSERT INTO PhieuNhapHang
     (MaPhieuNhap, NgayNhap, MaNV, NhaCungCap, GhiChu)
@@ -181,29 +210,31 @@ INSERT INTO ChiTietPhieuNhap
 VALUES
 ('PN0001', 'VT0001', 50, 45000, '2028-12-31'),
 ('PN0001', 'VT0002', 15, 120000, '2027-06-30'),
-('PN0002', 'VT0003', 100, 15000, '2030-01-01');
+('PN0002', 'VT0003', 100, 15000, '2028-12-31');
 GO
 
 -- =========================================================
 -- 13. DU LIEU HOA DON
 -- =========================================================
-INSERT INTO HoaDon
-    (MaHD, MaBenhNhan, MaNV, MaLichHen, NgayLap, ChietKhau, VAT, MaKM, TrangThai)
+INSERT INTO HoaDon (MaHD, MaBenhNhan, MaNV, MaLichHen, NgayLap,ChietKhau, VAT, MaKM, KieuThanhToan, TrangThai)
 VALUES
-('HD0001', 'BN0001', 'NV0004', 'LH0001', '2026-04-01 09:00:00', 0.00, 10.00, NULL, N'Đã thanh toán'),
-('HD0002', 'BN0002', 'NV0004', 'LH0002', '2026-04-05 14:00:00', 10.00, 10.00, 'KM0002', N'Đã thanh toán');
+('HD0001', 'BN0001', 'NV0004', 'LH0001','2026-04-01 09:00:00', 0.00, 10.00, NULL, 0, N'Đã thanh toán'),
+
+('HD0002', 'BN0002', 'NV0004', 'LH0002','2026-04-05 14:00:00', 10.00, 10.00, 'KM0002', 1, N'Đã thanh toán');
 GO
 
 -- =========================================================
 -- 14. DU LIEU CHI TIET HOA DON
 -- =========================================================
-INSERT INTO ChiTietHoaDon
-    (MaHD, MaDV, SoLuong, DonGia)
+INSERT INTO ChiTietHoaDon (MaHD, MaDV, SoLuong, DonGia)
 VALUES
+-- Hoa don HD0001: BN0001
 ('HD0001', 'DV0002', 1, 250000),
-('HD0001', 'DV0003', 1, 350000),
+
+-- Hoa don HD0002: BN0002
 ('HD0002', 'DV0005', 1, 1500000);
 GO
+
 
 -- =========================================================
 -- 16. DU LIEU CHI TIET VAT TU - DICH VU
@@ -240,15 +271,29 @@ VALUES
 ('KM0003', 'DV0003');
 
 
-INSERT INTO dbo.ChiTietKeHoachDieuTri
-    (MaKeHoach, MaDV, SoLuong, DonGia, ThanhTien, TrangThai, GhiChu)
+INSERT INTO ChiTietKeHoachDieuTri
+(MaKeHoach, MaDV, SoLuong, SoLuongDaThucHien, DonGia, TrangThai, GhiChu)
 VALUES
-    -- Kế hoạch KH0001: 250,000 + 350,000 = 600,000
-    ('KH0001', 'DV0002', 1, 250000.00, 250000.00, N'Hoàn thành', N'Cạo vôi răng'),
-    ('KH0001', 'DV0003', 1, 350000.00, 350000.00, N'Chưa thực hiện', N'Trám răng thẩm mỹ (Composite)'),
+-- Kế hoạch KH0001
+('KH0001', 'DV0002', 1, 1, 250000,
+ N'Hoàn thành', N'Cạo vôi răng'),
 
-    -- Kế hoạch KH0002: 1,500,000
-    ('KH0002', 'DV0005', 1, 1500000.00, 1500000.00, N'Hoàn thành', N'Nhổ răng khôn (Tiểu phẫu)');
+('KH0001', 'DV0003', 1, 0, 350000,
+ N'Chưa thực hiện', N'Trám răng Composite'),
+
+-- Kế hoạch KH0002
+('KH0002', 'DV0005', 1, 1, 1500000,
+ N'Hoàn thành', N'Nhổ răng khôn');
+GO
+INSERT INTO PhieuTienDoDieuTri
+    (MaPhieuTD, MaKeHoach, MaLichHen, MaDV,
+     SoLuongThucHien, DonGia, NgayThucHien, GhiChu)
+VALUES
+('TD0001', 'KH0001', 'LH0001', 'DV0002',
+ 1, 250000, '2026-04-01 09:30:00', N'Cạo vôi răng hoàn thành'),
+
+('TD0002', 'KH0002', 'LH0002', 'DV0005',
+ 1, 1500000, '2026-04-05 15:00:00', N'Nhổ răng khôn hoàn thành');
 GO
 -- =========================================================
 -- 15. KIEM TRA DU LIEU SAU KHI THEM
@@ -268,5 +313,5 @@ SELECT * FROM PhieuNhapHang;
 SELECT * FROM ChiTietPhieuNhap;
 SELECT * FROM HoaDon;
 SELECT * FROM ChiTietHoaDon;
-SELECT * FROM dbo.ChiTietKeHoachDieuTri;
+SELECT * FROM ChiTietKeHoachDieuTri;
 GO
