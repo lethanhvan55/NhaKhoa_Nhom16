@@ -164,6 +164,11 @@ public class MainFrame extends JFrame {
                 pnlPhanCongNhanVien.refreshData();
             }
         }
+        else if ("Kết ca".equals(tenManHinh)) {
+            if (pnlKetCa != null) {
+                pnlKetCa.refreshData();
+            }
+        }
     }
 
     public void moHoSoBenhNhan(String maBenhNhan) {

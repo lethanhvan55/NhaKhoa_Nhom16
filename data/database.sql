@@ -30,14 +30,14 @@ GO
 -- =========================================================
 CREATE TABLE NhanVien (
                           MaNV CHAR(6) PRIMARY KEY,
-                          HoTen NVARCHAR(40) NOT NULL,
+                          HoTen NVARCHAR(100) NOT NULL,
                           SoDT VARCHAR(10) NOT NULL UNIQUE,
                           NgayVaoLam DATE NOT NULL DEFAULT CAST(GETDATE() AS DATE),
                           GioiTinh BIT NOT NULL,
                           ChucVu NVARCHAR(30) NOT NULL,
                           TrangThai NVARCHAR(30) NOT NULL,
-                          Email VARCHAR(30) NOT NULL,
-                          DiaChi NVARCHAR(60) NOT NULL,
+                          Email VARCHAR(100) NOT NULL,
+                          DiaChi NVARCHAR(255) NOT NULL,
 
                           CONSTRAINT CK_NhanVien_MaNV CHECK (MaNV LIKE 'NV[0-9][0-9][0-9][0-9]'),
                           CONSTRAINT CK_NhanVien_SoDT CHECK (SoDT LIKE '0[3-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
@@ -174,6 +174,7 @@ CREATE TABLE LichHen (
                          GioHen DATETIME2 NOT NULL,
                          TrangThai NVARCHAR(20) NOT NULL DEFAULT N'Đã đặt',
                          GhiChu NVARCHAR(255) NULL,
+                         CONSTRAINT CK_LichHen_MaLichHen CHECK (MaLichHen LIKE 'LH[0-9][0-9][0-9][0-9]'),
 
                          CONSTRAINT FK_LichHen_BenhNhan
                              FOREIGN KEY (MaBenhNhan) REFERENCES BenhNhan(MaBenhNhan),
@@ -228,6 +229,7 @@ CREATE TABLE LichLamViec (
                              MaNhanVien CHAR(6) NOT NULL,
                              TrangThai NVARCHAR(30) NOT NULL,
                              GhiChu NVARCHAR(255) NULL,
+                             CONSTRAINT CK_LLV_MaPhanCong CHECK (MaPhanCong LIKE 'PC[0-9][0-9][0-9][0-9]'),
 
                              CONSTRAINT FK_LLV_NhanVien FOREIGN KEY (MaNhanVien) REFERENCES NhanVien(MaNV),
                              CONSTRAINT CK_LLV_CaLamViec CHECK (CaLamViec IN (N'Ca sáng (07:30 - 11:30)',N'Ca chiều (13:30 - 17:30)',N'Ca tối (18:00 - 21:00)'))
@@ -411,7 +413,7 @@ SoLuongThucHien INT NOT NULL,
 DonGia DECIMAL(18,2) NOT NULL,
 NgayThucHien DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
 GhiChu NVARCHAR(255),
-
+CONSTRAINT CK_TienDo_MaPhieuTD CHECK (MaPhieuTD LIKE 'TD[0-9][0-9][0-9][0-9]'),
 CONSTRAINT FK_TienDo_LichHen FOREIGN KEY (MaLichHen) REFERENCES LichHen(MaLichHen),
 CONSTRAINT FK_TienDo_ChiTietKeHoach FOREIGN KEY (MaKeHoach, MaDV) REFERENCES ChiTietKeHoachDieuTri(MaKeHoach, MaDV),
 CONSTRAINT CK_TienDo_SoLuong CHECK (SoLuongThucHien > 0),
@@ -437,6 +439,7 @@ CREATE TABLE PhieuKetCa (
                             ChenhLech FLOAT NOT NULL DEFAULT 0,
 
                             GhiChu NVARCHAR(500),
+                            CONSTRAINT CK_PhieuKetCa_MaPhieuKetCa CHECK (MaPhieuKetCa LIKE 'KC[0-9][0-9][0-9][0-9]'),
 CONSTRAINT FK_PhieuKetCa_NhanVien FOREIGN KEY (MaNV) REFERENCES NhanVien(MaNV),
 CONSTRAINT UQ_PhieuKetCa_NhanVien_Ngay_Ca UNIQUE (MaNV, NgayLamViec, CaLamViec),
 CONSTRAINT CK_PhieuKetCa_Tien CHECK (TongTienMat >= 0 AND TongChuyenKhoan >= 0 AND TongDoanhThu >= 0 AND TienMatThucTe >= 0),

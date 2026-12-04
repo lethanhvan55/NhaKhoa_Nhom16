@@ -633,12 +633,7 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
                 tienDoDAO.layMaLichHenMoiNhatTheoMaKeHoach(maKH);
 
         if (maLichHen == null) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Không tìm thấy lịch hẹn phù hợp để cập nhật tiến độ!",
-                    "Thông báo",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            JOptionPane.showMessageDialog(this, "Không tìm thấy lịch hẹn phù hợp để cập nhật tiến độ!", "Thông báo", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
