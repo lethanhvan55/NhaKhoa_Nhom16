@@ -1,5 +1,7 @@
 package ui;
 
+import utils.PhienDangNhap;
+
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -31,6 +33,7 @@ public class MainFrame extends JFrame {
     private TaoHoaDonPanel pnlTaoHoaDon;
     private HomePanel pnlTrangChu;
     private PhanCongNhanVienPanel pnlPhanCongNhanVien;
+    private KetCaPanel pnlKetCa;
 
     private String maNVHienTai;
 
@@ -40,6 +43,10 @@ public class MainFrame extends JFrame {
 
     public MainFrame(String maNV) {
         this.maNVHienTai = maNV;
+
+        if (maNV != null && !maNV.trim().isEmpty()) {
+            PhienDangNhap.setMaNV(maNV);
+        }
 
         khoiTaoCuaSo();
         taoMenu();
@@ -86,6 +93,8 @@ public class MainFrame extends JFrame {
 
         pnlPhanCongNhanVien = new PhanCongNhanVienPanel();
         pnlNoiDung.add(pnlPhanCongNhanVien, "Phân công nhân viên");
+        pnlKetCa = new KetCaPanel();
+        pnlNoiDung.add(pnlKetCa, "Kết ca");
 
         pnlNoiDung.add(new KeHoachDieuTriPanel(), "Kế hoạch điều trị");
         pnlNoiDung.add(new DichVuPanel(), "Dịch vụ");
@@ -111,8 +120,9 @@ public class MainFrame extends JFrame {
     }
 
     public void capNhatThongTinNguoiDung(String tenNguoiDung, String vaiTro) {
-        if (lblTenNguoiDung != null) lblTenNguoiDung.setText(tenNguoiDung);
-        if (lblVaiTro != null) lblVaiTro.setText(vaiTro);
+        if (pnlMenu != null) {
+            pnlMenu.capNhatThongTinNguoiDung(tenNguoiDung, vaiTro);
+        }
     }
 
     private JPanel taoManHinhTam(String tenManHinh) {

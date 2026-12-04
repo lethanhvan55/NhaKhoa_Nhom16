@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 public class LichHen {
     private String maLichHen;
     private BenhNhan maBenhNhan;
+    private HoSoBenhNhan maHoSo;
     private DichVu maDichVu;
     private PhongDieuTri maPhong;
     private NhanVien maNV;
@@ -17,11 +18,10 @@ public class LichHen {
     public LichHen() {
     }
 
-    public LichHen(String maLichHen, BenhNhan maBenhNhan, DichVu maDichVu, PhongDieuTri maPhong, NhanVien maNV,
-            LocalDate ngayHen, LocalDateTime gioHen, String trangThai, String ghiChu) {
-        super();
+    public LichHen(String maLichHen, BenhNhan maBenhNhan, HoSoBenhNhan maHoSo, DichVu maDichVu, PhongDieuTri maPhong, NhanVien maNV, LocalDate ngayHen, LocalDateTime gioHen, String trangThai, String ghiChu) {
         this.maLichHen = maLichHen;
         this.maBenhNhan = maBenhNhan;
+        this.maHoSo = maHoSo;
         this.maDichVu = maDichVu;
         this.maPhong = maPhong;
         this.maNV = maNV;
@@ -29,6 +29,14 @@ public class LichHen {
         this.gioHen = gioHen;
         this.trangThai = trangThai;
         this.ghiChu = ghiChu;
+    }
+
+    public HoSoBenhNhan getMaHoSo() {
+        return maHoSo;
+    }
+
+    public void setMaHoSo(HoSoBenhNhan maHoSo) {
+        this.maHoSo = maHoSo;
     }
 
     public String getMaLichHen() {

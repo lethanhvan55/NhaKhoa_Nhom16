@@ -8,7 +8,7 @@ public class NhanVien {
     private String hoTen;
     private String soDT;
     private LocalDate ngayVaoLam;
-    private Boolean gioiTinh;
+    private boolean gioiTinh;
     private String chucVu;
     private String trangThai;
     private String email;

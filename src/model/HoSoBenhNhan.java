@@ -4,10 +4,10 @@ package model;
 import java.time.LocalDate;
 
 public class HoSoBenhNhan {
+
     private String maHoSo;
     private BenhNhan maBenhNhan;
     private NhanVien maNV;
-    private KeHoachDieuTri maKeHoach;
     private LocalDate ngayKham;
     private String tinhTrangRangMieng;
     private String chanDoan;
@@ -22,13 +22,17 @@ public class HoSoBenhNhan {
     public HoSoBenhNhan() {
     }
 
-    public HoSoBenhNhan(String maHoSo, BenhNhan maBenhNhan, NhanVien maNV, KeHoachDieuTri maKeHoach, LocalDate ngayKham,
-                        String tinhTrangRangMieng, String chanDoan, String phuongPhapDieuTri, String tienSuBenh, String diUng,
-                        String benhLyNen, String nguoiLienHe, String soDTNLH, String ghiChu) {
+    public HoSoBenhNhan(String maHoSo, BenhNhan maBenhNhan,
+                        NhanVien maNV, LocalDate ngayKham,
+                        String tinhTrangRangMieng, String chanDoan,
+                        String phuongPhapDieuTri, String tienSuBenh,
+                        String diUng, String benhLyNen,
+                        String nguoiLienHe, String soDTNLH,
+                        String ghiChu) {
+
         this.maHoSo = maHoSo;
         this.maBenhNhan = maBenhNhan;
         this.maNV = maNV;
-        this.maKeHoach = maKeHoach;
         this.ngayKham = ngayKham;
         this.tinhTrangRangMieng = tinhTrangRangMieng;
         this.chanDoan = chanDoan;
@@ -72,14 +76,6 @@ public class HoSoBenhNhan {
             throw new IllegalArgumentException("Nhân viên không được để trống");
         }
         this.maNV = maNV;
-    }
-
-    public KeHoachDieuTri getMaKeHoach() {
-        return maKeHoach;
-    }
-
-    public void setMaKeHoach(KeHoachDieuTri maKeHoach) {
-        this.maKeHoach = maKeHoach;
     }
 
     public LocalDate getNgayKham() {
@@ -205,11 +201,18 @@ public class HoSoBenhNhan {
 
     @Override
     public String toString() {
-        return "HoSoBenhNhan [maHoSo=" + maHoSo + ", maBenhNhan=" + maBenhNhan + ", maNV=" + maNV + ", maKeHoach="
-                + maKeHoach + ", ngayKham=" + ngayKham + ", tinhTrangRangMieng=" + tinhTrangRangMieng + ", chanDoan="
-                + chanDoan + ", phuongPhapDieuTri=" + phuongPhapDieuTri + ", tienSuBenh=" + tienSuBenh + ", diUng="
-                + diUng + ", benhLyNen=" + benhLyNen + ", nguoiLienHe=" + nguoiLienHe + ", soDTNLH=" + soDTNLH
+        return "HoSoBenhNhan [maHoSo=" + maHoSo
+                + ", maBenhNhan=" + maBenhNhan
+                + ", maNV=" + maNV
+                + ", ngayKham=" + ngayKham
+                + ", tinhTrangRangMieng=" + tinhTrangRangMieng
+                + ", chanDoan=" + chanDoan
+                + ", phuongPhapDieuTri=" + phuongPhapDieuTri
+                + ", tienSuBenh=" + tienSuBenh
+                + ", diUng=" + diUng
+                + ", benhLyNen=" + benhLyNen
+                + ", nguoiLienHe=" + nguoiLienHe
+                + ", soDTNLH=" + soDTNLH
                 + ", ghiChu=" + ghiChu + "]";
     }
-
 }

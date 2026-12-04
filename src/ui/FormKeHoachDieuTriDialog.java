@@ -39,10 +39,12 @@ import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import com.toedter.calendar.JDateChooser;
+import dao.HoSoBenhNhan_DAO;
 import dao.KeHoachDieuTri_DAO;
 import dao.BenhNhan_DAO;
 import dao.DichVu_DAO;
 import model.BenhNhan;
+import model.HoSoBenhNhan;
 import model.KeHoachDieuTri;
 import model.DichVu;
 import utils.GiaoDienStyle;
@@ -51,7 +53,7 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
     private Color mauNen = GiaoDienStyle.MAU_NEN;
     private Color mauTrang = GiaoDienStyle.MAU_TRANG;
     private JTextField txtMaKH;
-    private JComboBox<String> cboBenhNhan;
+    private JComboBox<HoSoBenhNhan> cboHoSo;
     private JTextField txtChanDoan;
     private JDateChooser dcNgayBatDau;
     private JDateChooser dcNgayKetThuc;
@@ -69,6 +71,9 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
     private double tongChiPhi = 0;
     private KeHoachDieuTri_DAO khDao = new KeHoachDieuTri_DAO();
     private boolean isThemMoi = true;
+    private boolean boQuaGoiYTheoBenhNhan = false;
+    private boolean daLuuThanhCong = false;
+    private String maKeHoachDaLuu = null;
     public FormKeHoachDieuTriDialog(JFrame parent) {
         super(parent, "Lập Kế Hoạch Điều Trị Mới", true);
         this.isThemMoi = true;
@@ -86,6 +91,53 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
         loadDataCombobox();
         loadDuLieuLenForm(maKH);
         txtMaKH.setEditable(false);
+    }
+    public FormKeHoachDieuTriDialog(
+            JFrame parent,
+            String maHoSo,
+            List<DichVu> dsDichVuTuLichHen) {
+
+        super(parent, "Lập Kế Hoạch Điều Trị Mới", true);
+
+        this.isThemMoi = true;
+        this.boQuaGoiYTheoBenhNhan = true;
+
+        khoiTaoGiaoDien();
+        dangKySuKien();
+        loadDataCombobox();
+
+        txtMaKH.setText(sinhMaTuDong());
+        txtMaKH.setEditable(false);
+
+        napDichVuTuLichHen(dsDichVuTuLichHen);
+
+        // Chọn đúng hồ sơ của lịch hẹn
+        boolean timThayHoSo = false;
+
+        for (int i = 0; i < cboHoSo.getItemCount(); i++) {
+            HoSoBenhNhan hs = cboHoSo.getItemAt(i);
+
+            if (hs != null && hs.getMaHoSo().equals(maHoSo)) {
+                cboHoSo.setSelectedIndex(i);
+                timThayHoSo = true;
+                break;
+            }
+        }
+
+        if (!timThayHoSo) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Không tìm thấy hồ sơ phù hợp để lập kế hoạch!",
+                    "Cảnh báo",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            dispose();
+            return;
+        }
+
+        cboHoSo.setEnabled(false);
+
+        tinhLaiTongChiPhi();
     }
     private void khoiTaoGiaoDien() {
         setSize(850, 620);
@@ -109,8 +161,8 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
         gbc.fill = GridBagConstraints.HORIZONTAL;
         txtMaKH = new JTextField();
         txtMaKH.setPreferredSize(new Dimension(180, 30));
-        cboBenhNhan = new JComboBox<>();
-        cboBenhNhan.setPreferredSize(new Dimension(180, 30));
+        cboHoSo = new JComboBox<>();
+        cboHoSo.setPreferredSize(new Dimension(180, 30));
         txtChanDoan = new JTextField();
         txtChanDoan.setPreferredSize(new Dimension(180, 30));
         dcNgayBatDau = new JDateChooser();
@@ -121,10 +173,11 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
         dcNgayKetThuc.setDateFormatString("dd/MM/yyyy");
         dcNgayKetThuc.setPreferredSize(new Dimension(180, 30));
         dcNgayKetThuc.setDate(new Date());
-        cboTrangThai = new JComboBox<>(new String[]{"Chờ duyệt", "Đang điều trị", "Hoàn thành", "Đã hủy"});
+        cboTrangThai = new JComboBox<>(new String[]{"Chưa thực hiện", "Đang thực hiện", "Hoàn thành", "Đã hủy"});
+        cboTrangThai.setEnabled(false);
         cboTrangThai.setPreferredSize(new Dimension(180, 30));
         themTruongForm(pnl, gbc, "Mã kế hoạch:", txtMaKH, 0, 0);
-        themTruongForm(pnl, gbc, "Bệnh nhân *:", cboBenhNhan, 2, 0);
+        themTruongForm(pnl, gbc, "Hồ sơ bệnh nhân *:", cboHoSo, 2, 0);
         themTruongForm(pnl, gbc, "Chẩn đoán *:", txtChanDoan, 0, 1);
         themTruongForm(pnl, gbc, "Ngày bắt đầu *:", dcNgayBatDau, 2, 1);
         themTruongForm(pnl, gbc, "Ngày kết thúc *:", dcNgayKetThuc, 0, 2);
@@ -201,43 +254,99 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
         btnXoaDV.addActionListener(this);
         btnLuu.addActionListener(this);
         btnHuy.addActionListener(this);
-        cboBenhNhan.addActionListener(e -> {
-            if (cboBenhNhan.getSelectedIndex() > 0 && isThemMoi && modelDichVu.getRowCount() == 0) {
-                String selectedBN = String.valueOf(cboBenhNhan.getSelectedItem());
-                String maBN = selectedBN.split(" - ", 2)[0];
-                loadDichVuGoiYTheoBenhNhan(maBN);
+        cboHoSo.addActionListener(e -> {
+            if (!boQuaGoiYTheoBenhNhan
+                    && cboHoSo.getSelectedItem() != null
+                    && isThemMoi
+                    && modelDichVu.getRowCount() == 0) {
+
+                HoSoBenhNhan hs = (HoSoBenhNhan) cboHoSo.getSelectedItem();
+
+                if (hs.getMaHoSo() != null) {
+                    loadDichVuGoiYTheoHoSo(hs.getMaHoSo());
+                }
             }
         });
     }
     private void loadDataCombobox() {
-        cboBenhNhan.removeAllItems();
-        cboBenhNhan.addItem("Chọn bệnh nhân");
+        cboHoSo.removeAllItems();
+        cboHoSo.addItem(null);
+
         try {
-            BenhNhan_DAO bnDao = new BenhNhan_DAO();
-            List<BenhNhan> dsBN = bnDao.getAll();
-            if (dsBN != null) {
-                for (BenhNhan bn : dsBN) {
-                    cboBenhNhan.addItem(bn.getMaBenhNhan() + " - " + bn.getHoTen());
+            HoSoBenhNhan_DAO hsDao = new HoSoBenhNhan_DAO();
+            List<HoSoBenhNhan> dsHS = isThemMoi ? hsDao.getHoSoChuaCoKeHoach() : hsDao.getAllHoSoBenhNhan();
+
+            if (dsHS != null) {
+                for (HoSoBenhNhan hs : dsHS) {
+                    cboHoSo.addItem(hs);
                 }
             }
+
+            cboHoSo.setRenderer(new javax.swing.DefaultListCellRenderer() {
+                @Override
+                public java.awt.Component getListCellRendererComponent(
+                        javax.swing.JList<?> list,
+                        Object value,
+                        int index,
+                        boolean isSelected,
+                        boolean cellHasFocus) {
+
+                    super.getListCellRendererComponent(
+                            list, value, index, isSelected, cellHasFocus);
+
+                    if (value == null) {
+                        setText("-- Chọn hồ sơ bệnh nhân --");
+                    } else if (value instanceof HoSoBenhNhan) {
+                        HoSoBenhNhan hs = (HoSoBenhNhan) value;
+
+                        String maBN = "";
+                        String tenBN = "";
+
+                        if (hs.getMaBenhNhan() != null) {
+                            maBN = hs.getMaBenhNhan().getMaBenhNhan();
+                            tenBN = hs.getMaBenhNhan().getHoTen();
+                        }
+
+                        setText(hs.getMaHoSo() + " - " + maBN + " - " + tenBN);
+                    }
+
+                    return this;
+                }
+            });
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Không tải được danh sách bệnh nhân: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Không tải được danh sách hồ sơ: " + e.getMessage(),
+                    "Lỗi",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
+
+        // Phần tải danh sách dịch vụ giữ nguyên
         cboDichVu.removeAllItems();
         cboDichVu.addItem("Chọn dịch vụ");
+
         try {
             DichVu_DAO dvDao = new DichVu_DAO();
             List<DichVu> dsDV = dvDao.getAllDichVu();
+
             if (dsDV != null) {
                 for (DichVu dv : dsDV) {
-                    String itemText = dv.getMaDV() + " - " + dv.getTenDV() + " (" + df.format(dv.getDonGia()) + ")";
+                    String itemText = dv.getMaDV() + " - "
+                            + dv.getTenDV() + " ("
+                            + df.format(dv.getDonGia()) + ")";
                     cboDichVu.addItem(itemText);
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Không tải được danh sách dịch vụ: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Không tải được danh sách dịch vụ: " + e.getMessage(),
+                    "Lỗi",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
     private String sinhMaTuDong() {
@@ -262,23 +371,41 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
             return "KH0001";
         }
     }
-    private void loadDichVuGoiYTheoBenhNhan(String maBenhNhan) {
+    private void loadDichVuGoiYTheoHoSo(String maHoSo) {
         modelDichVu.setRowCount(0);
+
         try {
-            List<DichVu> dsDV = khDao.getDichVuTheoMaBenhNhan(maBenhNhan);
+            List<DichVu> dsDV = khDao.getDichVuTheoMaHoSo(maHoSo);
+
             int stt = 1;
+
             if (dsDV != null) {
                 for (DichVu dv : dsDV) {
                     int soLuong = 1;
                     double donGia = dv.getDonGia();
                     double thanhTien = donGia * soLuong;
-                    modelDichVu.addRow(new Object[]{stt++, dv.getMaDV(), dv.getTenDV(), soLuong, df.format(donGia), df.format(thanhTien)});
+
+                    modelDichVu.addRow(new Object[]{
+                            stt++,
+                            dv.getMaDV(),
+                            dv.getTenDV(),
+                            soLuong,
+                            df.format(donGia),
+                            df.format(thanhTien)
+                    });
                 }
             }
+
             tinhLaiTongChiPhi();
+
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Không tải được dịch vụ gợi ý: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Không tải được dịch vụ gợi ý: " + e.getMessage(),
+                    "Lỗi",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
     private void loadDuLieuLenForm(String maKH) {
@@ -294,11 +421,14 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
                         if (kh.getNgayBatDau() != null) dcNgayBatDau.setDate(Date.from(kh.getNgayBatDau().atStartOfDay(ZoneId.systemDefault()).toInstant()));
                         if (kh.getNgayKetThuc() != null) dcNgayKetThuc.setDate(Date.from(kh.getNgayKetThuc().atStartOfDay(ZoneId.systemDefault()).toInstant()));
                         cboTrangThai.setSelectedItem(kh.getTrangThai());
-                        if (kh.getMaBenhNhan() != null) {
-                            String maBN = kh.getMaBenhNhan().getMaBenhNhan();
-                            for (int i = 0; i < cboBenhNhan.getItemCount(); i++) {
-                                if (cboBenhNhan.getItemAt(i).startsWith(maBN + " - ") || cboBenhNhan.getItemAt(i).equals(maBN)) {
-                                    cboBenhNhan.setSelectedIndex(i);
+                        if (kh.getMaHoSo() != null) {
+                            String maHoSo = kh.getMaHoSo().getMaHoSo();
+
+                            for (int i = 0; i < cboHoSo.getItemCount(); i++) {
+                                HoSoBenhNhan hs = cboHoSo.getItemAt(i);
+
+                                if (hs != null && maHoSo.equals(hs.getMaHoSo())) {
+                                    cboHoSo.setSelectedIndex(i);
                                     break;
                                 }
                             }
@@ -424,8 +554,8 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
         return chuoi.isEmpty() ? 0 : Double.parseDouble(chuoi);
     }
     private void xuLyLuuKeHoach() {
-        if (cboBenhNhan.getSelectedIndex() <= 0 || cboBenhNhan.getSelectedItem() == null) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn bệnh nhân!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
+        if (cboHoSo.getSelectedItem() == null) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn hồ sơ bệnh nhân!", "Cảnh báo", JOptionPane.WARNING_MESSAGE);
             return;
         }
         String chanDoan = txtChanDoan.getText().trim();
@@ -450,12 +580,9 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
         }
         try {
             String maKH = txtMaKH.getText().trim();
-            BenhNhan bn = new BenhNhan();
-            String selectedBN = String.valueOf(cboBenhNhan.getSelectedItem());
-            String maBN = selectedBN.split(" - ", 2)[0].trim();
-            bn.setMaBenhNhan(maBN);
-            String trangThai = cboTrangThai.getSelectedItem() == null ? "Chờ duyệt" : cboTrangThai.getSelectedItem().toString();
-            KeHoachDieuTri kh = new KeHoachDieuTri(maKH, bn, chanDoan, ngayBD, ngayKT, tongChiPhi, trangThai);
+            HoSoBenhNhan hs = (HoSoBenhNhan) cboHoSo.getSelectedItem();
+            String trangThai = "Chưa thực hiện";
+            KeHoachDieuTri kh = new KeHoachDieuTri(maKH, hs, chanDoan, ngayBD, ngayKT, tongChiPhi, trangThai);
             List<Map<String, Object>> dsDV = new ArrayList<>();
             for (int i = 0; i < modelDichVu.getRowCount(); i++) {
                 String maDV = String.valueOf(modelDichVu.getValueAt(i, 1)).trim();
@@ -469,6 +596,8 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
             }
             boolean kq = isThemMoi ? khDao.themKeHoachVaChiTiet(kh, dsDV) : khDao.suaKeHoachVaChiTiet(kh, dsDV);
             if (kq) {
+                daLuuThanhCong = true;
+                maKeHoachDaLuu = maKH;
                 String thongBao = isThemMoi ? "Thêm mới kế hoạch thành công!" : "Cập nhật kế hoạch thành công!";
                 JOptionPane.showMessageDialog(this, thongBao, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
                 dispose();
@@ -481,5 +610,32 @@ public class FormKeHoachDieuTriDialog extends JDialog implements ActionListener 
             e.printStackTrace();
             JOptionPane.showMessageDialog(this, "Lỗi hệ thống: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
+    }
+    private void napDichVuTuLichHen(List<DichVu> dsDV) {
+
+        modelDichVu.setRowCount(0);
+
+        if (dsDV == null || dsDV.isEmpty()) {
+            return;
+        }
+
+        int stt = 1;
+
+        for (DichVu dv : dsDV) {
+            int soLuong = 1;
+            double donGia = dv.getDonGia();
+            double thanhTien = donGia * soLuong;
+
+            modelDichVu.addRow(new Object[]{stt++, dv.getMaDV(), dv.getTenDV(), soLuong, df.format(donGia), df.format(thanhTien)});
+        }
+
+        tinhLaiTongChiPhi();
+    }
+    public boolean isDaLuuThanhCong() {
+        return daLuuThanhCong;
+    }
+
+    public String getMaKeHoachDaLuu() {
+        return maKeHoachDaLuu;
     }
 }

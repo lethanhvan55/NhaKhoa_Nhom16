@@ -1,8 +1,6 @@
 
 package model;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,20 +13,22 @@ public class HoaDon {
     private double chietKhau;
     private double thueVAT = 0.1;
     private KhuyenMai maKM;
+    private boolean kieuThanhToan;
     private String trangThai;
 
     public HoaDon() {
     }
 
-    public HoaDon(String maHD, BenhNhan maBenhNhan, NhanVien maNV, LichHen maLichHen, LocalDateTime ngayLap, double chietKhau, KhuyenMai maKM, double thueVAT, String trangThai) {
+    public HoaDon(String maHD, BenhNhan maBenhNhan, NhanVien maNV, LichHen maLichHen, LocalDateTime ngayLap, double chietKhau, double thueVAT, KhuyenMai maKM, boolean kieuThanhToan, String trangThai) {
         this.maHD = maHD;
         this.maBenhNhan = maBenhNhan;
         this.maNV = maNV;
         this.maLichHen = maLichHen;
         this.ngayLap = ngayLap;
         this.chietKhau = chietKhau;
-        this.maKM = maKM;
         this.thueVAT = thueVAT;
+        this.maKM = maKM;
+        this.kieuThanhToan = kieuThanhToan;
         this.trangThai = trangThai;
     }
 
@@ -75,7 +75,7 @@ public class HoaDon {
     }
 
     public void setChietKhau(double chietKhau) {
-        if (chietKhau <0){
+        if (chietKhau <0 || chietKhau >100){
             throw new IllegalArgumentException("ChietKhau không hợp lệ");
         }
         this.chietKhau = chietKhau;
@@ -98,6 +98,14 @@ public class HoaDon {
 
     public void setMaKM(KhuyenMai maKM) {
         this.maKM = maKM;
+    }
+
+    public boolean isKieuThanhToan() {
+        return kieuThanhToan;
+    }
+
+    public void setKieuThanhToan(boolean kieuThanhToan) {
+        this.kieuThanhToan = kieuThanhToan;
     }
 
     public String getTrangThai() {
@@ -143,6 +151,7 @@ public class HoaDon {
         return tienSauGiam + tienVAT;
     }
 
+
     @Override
     public String toString() {
         return "HoaDon{" +
@@ -154,6 +163,7 @@ public class HoaDon {
                 ", chietKhau=" + chietKhau +
                 ", thueVAT=" + thueVAT +
                 ", maKM=" + maKM +
+                ", kieuThanhToan=" + kieuThanhToan +
                 ", trangThai='" + trangThai + '\'' +
                 '}';
     }

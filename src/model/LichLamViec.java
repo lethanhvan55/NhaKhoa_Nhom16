@@ -1,45 +1,43 @@
-
 package model;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 public class LichLamViec {
-    private String maLich;
-    private PhongDieuTri maPhong;
+    private String maPhanCong;
     private NhanVien maNhanVien;
     private LocalDate ngayLam;
     private String caLam;
-    private LocalDateTime gioBatDau;
-    private LocalDateTime gioKetThuc;
     private String trangThai;
+    private String ghiChu;
 
     public LichLamViec() {
     }
 
-    
-
-    public LichLamViec(String maLich, PhongDieuTri maPhong, NhanVien maNhanVien, LocalDate ngayLam, String caLam,
-			LocalDateTime gioBatDau, LocalDateTime gioKetThuc, String trangThai) {
-		super();
-		this.maLich = maLich;
-		this.maPhong = maPhong;
-		this.maNhanVien = maNhanVien;
-		this.ngayLam = ngayLam;
-		this.caLam = caLam;
-		this.gioBatDau = gioBatDau;
-		this.gioKetThuc = gioKetThuc;
-		this.trangThai = trangThai;
-	}
-
-
-
-	public String getMaLich() {
-        return maLich;
+    public LichLamViec(String maPhanCong, NhanVien maNhanVien,
+                       LocalDate ngayLam, String caLam,
+                       String trangThai, String ghiChu) {
+        this.maPhanCong = maPhanCong;
+        this.maNhanVien = maNhanVien;
+        this.ngayLam = ngayLam;
+        this.caLam = caLam;
+        this.trangThai = trangThai;
+        this.ghiChu = ghiChu;
     }
 
-    public void setMaLich(String maLich) {
-        this.maLich = maLich;
+    public String getMaPhanCong() {
+        return maPhanCong;
+    }
+
+    public void setMaPhanCong(String maPhanCong) {
+        this.maPhanCong = maPhanCong;
+    }
+
+    public NhanVien getMaNhanVien() {
+        return maNhanVien;
+    }
+
+    public void setMaNhanVien(NhanVien maNhanVien) {
+        this.maNhanVien = maNhanVien;
     }
 
     public LocalDate getNgayLam() {
@@ -58,27 +56,19 @@ public class LichLamViec {
         this.caLam = caLam;
     }
 
-    public LocalDateTime getGioBatDau() {
-        return gioBatDau;
-    }
-
-    public void setGioBatDau(LocalDateTime gioBatDau) {
-        this.gioBatDau = gioBatDau;
-    }
-
-    public LocalDateTime getGioKetThuc() {
-        return gioKetThuc;
-    }
-
-    public void setGioKetThuc(LocalDateTime gioKetThuc) {
-        this.gioKetThuc = gioKetThuc;
-    }
-
     public String getTrangThai() {
         return trangThai;
     }
 
     public void setTrangThai(String trangThai) {
         this.trangThai = trangThai;
+    }
+
+    public String getGhiChu() {
+        return ghiChu;
+    }
+
+    public void setGhiChu(String ghiChu) {
+        this.ghiChu = ghiChu;
     }
 }

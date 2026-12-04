@@ -23,7 +23,7 @@ public class HoaDonDao {
 
         String sql = "SELECT hd.MaHD, hd.MaBenhNhan, bn.HoTen AS TenBenhNhan, bn.SoDT, " +
                 "hd.MaNV, nv.HoTen AS TenNhanVien, hd.MaLichHen, hd.NgayLap, " +
-                "hd.ChietKhau, hd.VAT, hd.MaKM, hd.TrangThai " +
+                "hd.ChietKhau, hd.VAT, hd.MaKM, hd.KieuThanhToan, hd.TrangThai " +
                 "FROM HoaDon hd " +
                 "JOIN BenhNhan bn ON hd.MaBenhNhan = bn.MaBenhNhan " +
                 "JOIN NhanVien nv ON hd.MaNV = nv.MaNV " +
@@ -57,8 +57,8 @@ public class HoaDonDao {
 
                 hd.setChietKhau(rs.getDouble("ChietKhau"));
                 hd.setThueVAT(rs.getDouble("VAT") / 100.0);
+                hd.setKieuThanhToan(rs.getBoolean("KieuThanhToan"));
                 hd.setTrangThai(rs.getString("TrangThai"));
-
                 String maKM = rs.getString("MaKM");
                 if (maKM != null) {
                     KhuyenMai km = new KhuyenMai();
@@ -94,7 +94,7 @@ public class HoaDonDao {
         List<HoaDon> list = new ArrayList<>();
         String sql = "SELECT hd.MaHD, hd.MaBenhNhan, bn.HoTen AS TenBenhNhan, bn.SoDT, " +
                 "hd.MaNV, nv.HoTen AS TenNhanVien, hd.MaLichHen, hd.NgayLap, " +
-                "hd.ChietKhau, hd.VAT, hd.MaKM, hd.TrangThai " +
+                "hd.ChietKhau, hd.VAT, hd.MaKM, hd.KieuThanhToan, hd.TrangThai " +
                 "FROM HoaDon hd " +
                 "JOIN BenhNhan bn ON hd.MaBenhNhan = bn.MaBenhNhan " +
                 "JOIN NhanVien nv ON hd.MaNV = nv.MaNV " +
@@ -133,6 +133,7 @@ public class HoaDonDao {
                     hd.setNgayLap(ngayLap == null ? null : ngayLap.toLocalDateTime());
                     hd.setChietKhau(rs.getDouble("ChietKhau"));
                     hd.setThueVAT(rs.getDouble("VAT") / 100.0);
+                    hd.setKieuThanhToan(rs.getBoolean("KieuThanhToan"));
                     hd.setTrangThai(rs.getString("TrangThai"));
 
                     String maKM = rs.getString("MaKM");
@@ -231,8 +232,7 @@ public class HoaDonDao {
 
         return danhSach;
     }
-    public String luuHoaDonVaHoanThanhLichHen(String maLichHen, String maNV, String maKM, double chietKhau, double vat,
-                                              Map<String, Integer> dsDichVu) {
+    public String luuHoaDonVaHoanThanhLichHen(String maLichHen, String maNV, String maKM, double chietKhau, double vat, boolean kieuThanhToan, Map<String, Integer> dsDichVu) {
 
         Connection con = null;
 
@@ -258,8 +258,8 @@ public class HoaDonDao {
             }
 
             String sqlHD = "INSERT INTO HoaDon "
-                    + "(MaHD, MaBenhNhan, MaNV, MaLichHen, NgayLap, ChietKhau, VAT, MaKM, TrangThai) "
-                    + "VALUES (?, ?, ?, ?, SYSDATETIME(), ?, ?, ?, N'Đã thanh toán')";
+                    + "(MaHD, MaBenhNhan, MaNV, MaLichHen, NgayLap, ChietKhau, VAT, MaKM, KieuThanhToan, TrangThai) "
+                    + "VALUES (?, ?, ?, ?, SYSDATETIME(), ?, ?, ?, ?, N'Đã thanh toán')";
 
             try (PreparedStatement ps = con.prepareStatement(sqlHD)) {
                 ps.setString(1, maHD);
@@ -274,6 +274,8 @@ public class HoaDonDao {
                 } else {
                     ps.setString(7, maKM.trim());
                 }
+                ps.setBoolean(8, kieuThanhToan);
+
 
                 ps.executeUpdate();
             }
@@ -282,26 +284,42 @@ public class HoaDonDao {
                 throw new SQLException("Hóa đơn phải có ít nhất một dịch vụ.");
             }
 
+
             String sqlCT = "INSERT INTO ChiTietHoaDon (MaHD, MaDV, SoLuong, DonGia) "
-                    + "SELECT ?, MaDV, ?, DonGia FROM DichVu "
-                    + "WHERE MaDV = ? AND TrangThai = N'Đang cung cấp'";
+                    + "SELECT "
+                    + "    ?, "
+                    + "    ptd.MaDV, "
+                    + "    SUM(ptd.SoLuongThucHien), "
+                    + "    CAST( "
+                    + "        SUM(ptd.SoLuongThucHien * ptd.DonGia) "
+                    + "        / SUM(ptd.SoLuongThucHien) "
+                    + "        AS DECIMAL(18,2) "
+                    + "    ) "
+                    + "FROM PhieuTienDoDieuTri ptd "
+                    + "WHERE ptd.MaLichHen = ? "
+                    + "  AND ptd.MaDV = ? "
+                    + "GROUP BY ptd.MaDV "
+                    + "HAVING SUM(ptd.SoLuongThucHien) = ?";
 
             try (PreparedStatement ps = con.prepareStatement(sqlCT)) {
                 for (Map.Entry<String, Integer> entry : dsDichVu.entrySet()) {
                     String maDV = entry.getKey();
                     Integer soLuong = entry.getValue();
 
-                    if (maDV == null || maDV.trim().isEmpty() || soLuong == null || soLuong <= 0) {throw new SQLException("Mã dịch vụ hoặc số lượng không hợp lệ.");}
+                    if (maDV == null || maDV.trim().isEmpty() || soLuong == null || soLuong <= 0) {
+                        throw new SQLException("Mã dịch vụ hoặc số lượng không hợp lệ.");
+                    }
 
                     ps.setString(1, maHD);
-                    ps.setInt(2, soLuong);
+                    ps.setString(2, maLichHen.trim());
                     ps.setString(3, maDV.trim());
-
+                    ps.setInt(4, soLuong);
                     if (ps.executeUpdate() != 1) {
-                        throw new SQLException("Dịch vụ " + maDV + " không tồn tại hoặc đã ngừng cung cấp.");
+                        throw new SQLException("Dịch vụ " + maDV + " không thuộc lịch hẹn hoặc chưa hoàn thành đúng số lượng.");
                     }
                 }
             }
+
 
             if (maKM != null && !maKM.trim().isEmpty()) {
                 KhuyenMai_DAO khuyenMaiDAO = new KhuyenMai_DAO();

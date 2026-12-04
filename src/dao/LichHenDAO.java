@@ -1,10 +1,7 @@
 
 package dao;
 import connectDB.ConnectDB;
-import model.BenhNhan;
-import model.DichVu;
-import model.LichHen;
-import model.NhanVien;
+import model.*;
 
 import java.sql.*;
 import java.time.LocalDate;
@@ -31,30 +28,67 @@ public class LichHenDAO {
     private String trimSafe(String val) {
         return val == null ? "" : val.trim();
     }
-    public boolean themLichHen(String maLichHen, String maBenhNhan, String maDichVu, String maPhong, String maNV, LocalDate ngayHen, LocalDateTime gioHen, String trangThai, String ghiChu) throws SQLException {
+    // Giữ hàm cũ để tương thích với giao diện hiện tại
+    public boolean themLichHen(
+            String maLichHen, String maBenhNhan,
+            String maDichVu, String maPhong, String maNV,
+            LocalDate ngayHen, LocalDateTime gioHen,
+            String trangThai, String ghiChu) throws SQLException {
+
+        return themLichHen(maLichHen, maBenhNhan, null,
+                maDichVu, maPhong, maNV,
+                ngayHen, gioHen, trangThai, ghiChu);
+    }
+
+    // Hàm mới có thêm MaHoSo
+    public boolean themLichHen(
+            String maLichHen, String maBenhNhan, String maHoSo,
+            String maDichVu, String maPhong, String maNV,
+            LocalDate ngayHen, LocalDateTime gioHen,
+            String trangThai, String ghiChu) throws SQLException {
+
         kiemTraNgayHenHopLe(ngayHen);
-        if (gioHen == null) throw new IllegalArgumentException("Giờ hẹn không được để trống.");
-        if (!ngayHen.equals(gioHen.toLocalDate())) throw new IllegalArgumentException("Ngày và giờ hẹn không khớp.");
+
+        if (gioHen == null) {
+            throw new IllegalArgumentException("Giờ hẹn không được để trống.");
+        }
+
+        if (!ngayHen.equals(gioHen.toLocalDate())) {
+            throw new IllegalArgumentException("Ngày và giờ hẹn không khớp.");
+        }
+
         String sql = """
-            INSERT INTO LichHen
-            (MaLichHen, MaBenhNhan, MaDichVu, MaPhong, MaNV, NgayHen, GioHen, TrangThai, GhiChu)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
+        INSERT INTO LichHen
+        (MaLichHen, MaBenhNhan, MaHoSo, MaDichVu,
+         MaPhong, MaNV, NgayHen, GioHen, TrangThai, GhiChu)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """;
+
         try (Connection con = ConnectDB.getInstance().getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
+
             ps.setString(1, maLichHen);
             ps.setString(2, maBenhNhan);
-            ps.setString(3, maDichVu);
-            ps.setString(4, maPhong);
-            ps.setString(5, maNV);
-            ps.setDate(6, Date.valueOf(ngayHen));
-            ps.setTimestamp(7, Timestamp.valueOf(gioHen));
-            ps.setString(8, trangThai);
-            if (ghiChu == null || ghiChu.trim().isEmpty()) {
-                ps.setNull(9, Types.NVARCHAR);
+
+            if (maHoSo == null || maHoSo.trim().isEmpty()) {
+                ps.setNull(3, Types.CHAR);
             } else {
-                ps.setString(9, ghiChu.trim());
+                ps.setString(3, maHoSo.trim());
             }
+
+            ps.setString(4, maDichVu);
+            ps.setString(5, maPhong);
+            ps.setString(6, maNV);
+            ps.setDate(7, Date.valueOf(ngayHen));
+            ps.setTimestamp(8, Timestamp.valueOf(gioHen));
+            ps.setString(9, trangThai);
+
+            if (ghiChu == null || ghiChu.trim().isEmpty()) {
+                ps.setNull(10, Types.NVARCHAR);
+            } else {
+                ps.setString(10, ghiChu.trim());
+            }
+
             return ps.executeUpdate() > 0;
         }
     }
@@ -77,6 +111,7 @@ public class LichHenDAO {
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("MaLichHen", trimSafe(rs.getString("MaLichHen")));
                 row.put("MaBenhNhan", trimSafe(rs.getString("MaBenhNhan")));
+                row.put("MaHoSo", trimSafe(rs.getString("MaHoSo")));
                 row.put("TenBenhNhan", trimSafe(rs.getString("TenBenhNhan")));
                 row.put("TenPhong", trimSafe(rs.getString("TenPhong")));
                 row.put("TenBacSi", trimSafe(rs.getString("TenBacSi")));
@@ -92,18 +127,33 @@ public class LichHenDAO {
         }
         return danhSach;
     }
-    public boolean capNhatLichHen(String maLichHen, String maBenhNhan, String maDichVu, String maPhong, String maNV, LocalDate ngayHen, LocalDateTime gioHen, String trangThai, String ghiChu) throws SQLException {
+    public boolean capNhatLichHen(
+            String maLichHen, String maBenhNhan,
+            String maDichVu, String maPhong, String maNV,
+            LocalDate ngayHen, LocalDateTime gioHen,
+            String trangThai, String ghiChu) throws SQLException {
+
         kiemTraNgayHenHopLe(ngayHen);
-        if (gioHen == null) throw new IllegalArgumentException("Giờ hẹn không được để trống.");
-        if (!ngayHen.equals(gioHen.toLocalDate())) throw new IllegalArgumentException("Ngày và giờ hẹn không khớp.");
+
+        if (gioHen == null) {
+            throw new IllegalArgumentException("Giờ hẹn không được để trống.");
+        }
+
+        if (!ngayHen.equals(gioHen.toLocalDate())) {
+            throw new IllegalArgumentException("Ngày và giờ hẹn không khớp.");
+        }
+
         String sql = """
-            UPDATE LichHen
-            SET MaBenhNhan = ?, MaDichVu = ?, MaPhong = ?, MaNV = ?,
-                NgayHen = ?, GioHen = ?, TrangThai = ?, GhiChu = ?
-            WHERE MaLichHen = ?
-            """;
+        UPDATE LichHen
+        SET MaBenhNhan = ?, MaDichVu = ?,
+            MaPhong = ?, MaNV = ?, NgayHen = ?,
+            GioHen = ?, TrangThai = ?, GhiChu = ?
+        WHERE MaLichHen = ?
+        """;
+
         try (Connection con = ConnectDB.getInstance().getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
+
             ps.setString(1, maBenhNhan);
             ps.setString(2, maDichVu);
             ps.setString(3, maPhong);
@@ -111,19 +161,29 @@ public class LichHenDAO {
             ps.setDate(5, Date.valueOf(ngayHen));
             ps.setTimestamp(6, Timestamp.valueOf(gioHen));
             ps.setString(7, trangThai);
+
             if (ghiChu == null || ghiChu.trim().isEmpty()) {
                 ps.setNull(8, Types.NVARCHAR);
             } else {
                 ps.setString(8, ghiChu.trim());
             }
+
             ps.setString(9, maLichHen);
+
             return ps.executeUpdate() > 0;
         }
     }
     public boolean xoaLichHen(String maLichHen) throws SQLException {
-        String sql = "DELETE FROM LichHen WHERE MaLichHen = ?";
+        String sql = """
+        UPDATE LichHen
+        SET TrangThai = N'Hủy'
+        WHERE MaLichHen = ?
+          AND TrangThai IN (N'Đã đặt', N'Đang chờ khám')
+        """;
+
         try (Connection con = ConnectDB.getInstance().getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
+
             ps.setString(1, maLichHen);
             return ps.executeUpdate() > 0;
         }
@@ -135,15 +195,19 @@ public class LichHenDAO {
             throw new IllegalArgumentException("Ngày tìm kiếm không được để trống.");
         }
 
-        String sql = "SELECT lh.MaLichHen, lh.MaBenhNhan, "
-                + "bn.HoTen AS TenBenhNhan, "
-                + "lh.NgayHen, lh.GioHen, "
-                + "lh.MaNV, nv.HoTen AS TenBacSi, "
-                + "lh.TrangThai "
-                + "FROM LichHen lh "
-                + "LEFT JOIN BenhNhan bn ON lh.MaBenhNhan = bn.MaBenhNhan "
-                + "LEFT JOIN NhanVien nv ON lh.MaNV = nv.MaNV "
-                + "WHERE lh.NgayHen = ? ";
+        String sql = """
+    SELECT lh.MaLichHen, lh.MaBenhNhan,
+           bn.HoTen AS TenBenhNhan,
+           lh.NgayHen, lh.GioHen,
+           lh.MaNV, nv.HoTen AS TenBacSi,
+           lh.TrangThai
+    FROM LichHen lh
+    LEFT JOIN BenhNhan bn ON lh.MaBenhNhan = bn.MaBenhNhan
+    LEFT JOIN NhanVien nv ON lh.MaNV = nv.MaNV
+    WHERE lh.NgayHen = ?
+      AND lh.MaHoSo IS NULL
+      AND lh.TrangThai = N'Đang chờ khám'
+    """;
 
         if (tuKhoa != null && !tuKhoa.trim().isEmpty()) {
             sql += "AND (lh.MaLichHen LIKE ? "
@@ -571,6 +635,7 @@ public class LichHenDAO {
                     Map<String, Object> row = new LinkedHashMap<>();
                     row.put("MaLichHen", trimSafe(rs.getString("MaLichHen")));
                     row.put("MaBenhNhan", trimSafe(rs.getString("MaBenhNhan")));
+                    row.put("MaHoSo", trimSafe(rs.getString("MaHoSo")));
                     row.put("TenBenhNhan", trimSafe(rs.getString("TenBenhNhan")));
                     row.put("TenPhong", trimSafe(rs.getString("TenPhong")));
                     row.put("TenBacSi", trimSafe(rs.getString("TenBacSi")));
@@ -628,8 +693,9 @@ public class LichHenDAO {
     }
     public LichHen getThongTinLichHen(String maLichHen) {
         String sql = """
-            SELECT lh.MaLichHen, lh.MaBenhNhan, bn.HoTen, bn.SoDT,
-                   lh.NgayHen, lh.GioHen, lh.GhiChu, lh.TrangThai
+            SELECT lh.MaLichHen, lh.MaBenhNhan, lh.MaHoSo,
+            bn.HoTen, bn.SoDT,
+            lh.NgayHen, lh.GioHen, lh.GhiChu, lh.TrangThai
             FROM LichHen lh
             JOIN BenhNhan bn ON lh.MaBenhNhan = bn.MaBenhNhan
             WHERE lh.MaLichHen = ?
@@ -641,6 +707,13 @@ public class LichHenDAO {
                 if (rs.next()) {
                     LichHen lh = new LichHen();
                     lh.setMaLichHen(trimSafe(rs.getString("MaLichHen")));
+                    String maHoSo = trimSafe(rs.getString("MaHoSo"));
+
+                    if (!maHoSo.isEmpty()) {
+                        HoSoBenhNhan hs = new HoSoBenhNhan();
+                        hs.setMaHoSo(maHoSo);
+                        lh.setMaHoSo(hs);
+                    }
                     BenhNhan bn = new BenhNhan();
                     bn.setMaBenhNhan(trimSafe(rs.getString("MaBenhNhan")));
                     bn.setHoTen(rs.getString("HoTen"));
@@ -659,5 +732,99 @@ public class LichHenDAO {
             throw new RuntimeException("Lỗi lấy thông tin lịch hẹn: " + e.getMessage(), e);
         }
         return null;
+    }
+
+    public List<DichVu> getDichVuHoanThanhTheoLichHen(String maLichHen) {
+        List<DichVu> ds = new ArrayList<>();
+
+        String sql = """
+        SELECT
+            dv.MaDV,
+            dv.TenDV,
+            SUM(ptd.SoLuongThucHien * ptd.DonGia)
+                / SUM(ptd.SoLuongThucHien) AS DonGia,
+            dv.ThoiGianDuKien,
+            dv.TrangThai
+        FROM PhieuTienDoDieuTri ptd
+        JOIN DichVu dv ON ptd.MaDV = dv.MaDV
+        WHERE ptd.MaLichHen = ?
+        GROUP BY
+            dv.MaDV,
+            dv.TenDV,
+            dv.ThoiGianDuKien,
+            dv.TrangThai
+        """;
+
+        try (Connection con = ConnectDB.getInstance().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, maLichHen.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DichVu dv = new DichVu(
+                            rs.getString("MaDV"),
+                            rs.getString("TenDV"),
+                            rs.getDouble("DonGia"),
+                            rs.getString("ThoiGianDuKien"),
+                            rs.getString("TrangThai")
+                    );
+
+                    ds.add(dv);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi lấy dịch vụ hoàn thành: " + e.getMessage(), e);
+        }
+
+        return ds;
+    }
+
+
+    public int getSoLuongDichVuHoanThanh(String maLichHen, String maDV) {
+
+        String sql = """
+        SELECT ISNULL(SUM(SoLuongThucHien), 0) AS SoLuongDaThucHien
+        FROM PhieuTienDoDieuTri
+        WHERE MaLichHen = ?
+          AND MaDV = ?
+        """;
+
+        try (Connection con = ConnectDB.getInstance().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, maLichHen.trim());
+            ps.setString(2, maDV.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("SoLuongDaThucHien");
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi lấy số lượng dịch vụ: " + e.getMessage(), e);
+        }
+
+        return 0;
+    }
+
+    public boolean capNhatMaHoSo(Connection con, String maLichHen, String maHoSo) throws SQLException {
+
+        String sql = """
+        UPDATE LichHen
+        SET MaHoSo = ?
+        WHERE MaLichHen = ?
+          AND MaHoSo IS NULL
+          AND TrangThai = N'Đang chờ khám'
+        """;
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, maHoSo);
+            ps.setString(2, maLichHen);
+
+            return ps.executeUpdate() > 0;
+        }
     }
 }

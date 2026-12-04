@@ -30,6 +30,7 @@ import javax.swing.table.DefaultTableModel;
 
 import com.toedter.calendar.JDateChooser;
 import dao.KeHoachDieuTri_DAO;
+import dao.PhieuTienDoDieuTri_DAO;
 import model.KeHoachDieuTri;
 import model.DichVu;
 import utils.GiaoDienStyle;
@@ -59,6 +60,7 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
     private JButton btnLamMoi;
     private JButton btnSua;
     private JButton btnXoa;
+    private JButton btnTheoDoiTienDo;
 
     private JTable tblKeHoach;
     private DefaultTableModel modelKeHoach;
@@ -137,9 +139,7 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
         txtTimKiem.setPreferredSize(kichThuocChuan);
         txtTimKiem.putClientProperty("JTextField.placeholderText", "Mã KH hoặc BN...");
 
-        cboTrangThai = new JComboBox<>(new String[]{
-                "Tất cả trạng thái", "Chờ duyệt", "Đang điều trị", "Hoàn thành", "Đã hủy"
-        });
+        cboTrangThai = new JComboBox<>(new String[]{"Tất cả trạng thái", "Chưa thực hiện", "Đang thực hiện", "Hoàn thành", "Đã hủy"});
         cboTrangThai.setPreferredSize(kichThuocChuan);
         cboTrangThai.setBackground(mauTrang);
 
@@ -284,9 +284,11 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
 
         btnSua = GiaoDienStyle.taoNut("Sửa", GiaoDienStyle.MAU_TEAL, 85);
         btnXoa = GiaoDienStyle.taoNut("Xóa", GiaoDienStyle.MAU_DO, 85);
+        btnTheoDoiTienDo = GiaoDienStyle.taoNut("Theo dõi tiến độ", GiaoDienStyle.MAU_NAVY, 145);
 
         pnlNutChiTiet.add(btnSua);
         pnlNutChiTiet.add(btnXoa);
+        pnlNutChiTiet.add(btnTheoDoiTienDo);
 
         JPanel pnlThongTinChung = new JPanel(new BorderLayout(0, 0));
         pnlThongTinChung.setBackground(mauTrang);
@@ -376,6 +378,7 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
         btnLamMoi.addActionListener(this);
         btnSua.addActionListener(this);
         btnXoa.addActionListener(this);
+        btnTheoDoiTienDo.addActionListener(this);
 
         tblKeHoach.addMouseListener(this);
     }
@@ -393,7 +396,10 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
             xuLySuaKeHoach();
         } else if (source.equals(btnXoa)) {
             xuLyXoaKeHoach();
-        }
+        } else if (source.equals(btnTheoDoiTienDo)) {
+        xuLyTheoDoiTienDo();
+    }
+
     }
 
     @Override
@@ -423,9 +429,10 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
 
                 String maBNStr = "";
                 String tenBNStr = "";
-                if (kh.getMaBenhNhan() != null) {
-                    maBNStr = kh.getMaBenhNhan().getMaBenhNhan();
-                    tenBNStr = kh.getMaBenhNhan().getHoTen();
+
+                if (kh.getMaHoSo() != null && kh.getMaHoSo().getMaBenhNhan() != null) {
+                    maBNStr = kh.getMaHoSo().getMaBenhNhan().getMaBenhNhan();
+                    tenBNStr = kh.getMaHoSo().getMaBenhNhan().getHoTen();
                 }
 
                 modelKeHoach.addRow(new Object[]{
@@ -488,9 +495,10 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
                 String ngayKTStr = kh.getNgayKetThuc() != null ? kh.getNgayKetThuc().format(dtf) : "";
                 String maBNStr = "";
                 String tenBNStr = "";
-                if (kh.getMaBenhNhan() != null) {
-                    maBNStr = kh.getMaBenhNhan().getMaBenhNhan();
-                    tenBNStr = kh.getMaBenhNhan().getHoTen();
+
+                if (kh.getMaHoSo() != null && kh.getMaHoSo().getMaBenhNhan() != null) {
+                    maBNStr = kh.getMaHoSo().getMaBenhNhan().getMaBenhNhan();
+                    tenBNStr = kh.getMaHoSo().getMaBenhNhan().getHoTen();
                 }
 
                 modelKeHoach.addRow(new Object[]{
@@ -581,46 +589,64 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
         lblGiaTriNgayKT.setText(String.valueOf(modelKeHoach.getValueAt(row, 5)));
         lblGiaTriChiPhi.setText(String.valueOf(modelKeHoach.getValueAt(row, 6)) + " VNĐ");
         lblGiaTriTrangThai.setText(String.valueOf(modelKeHoach.getValueAt(row, 7)));
-
         modelDichVu.setRowCount(0);
         try {
-        	List<Map<String, Object>> dsCT = khDao.getChiTietDichVuTheoMaKeHoach(maKH);
+            List<Map<String, Object>> dsCT = khDao.getChiTietDichVuTheoMaKeHoach(maKH);
             int stt = 1;
             if (dsCT != null && !dsCT.isEmpty()) {
                 for (Map<String, Object> ct : dsCT) {
                     int soLuong = Integer.parseInt(String.valueOf(ct.get("SoLuong")));
+
                     double donGia = Double.parseDouble(String.valueOf(ct.get("DonGia")));
+
                     double thanhTien = Double.parseDouble(String.valueOf(ct.get("ThanhTien")));
-
-                    modelDichVu.addRow(new Object[]{
-                            stt++,
-                            ct.get("MaDV"),
-                            ct.get("TenDV"),
-                            soLuong,
-                            String.format("%,.0f", donGia),
-                            String.format("%,.0f", thanhTien)
-                    });
-                }
-            } else {
-                List<DichVu> dsDV = khDao.getDichVuTuLichHenTheoKeHoachVaHoSo(maBN, maKH);
-                for (DichVu dv : dsDV) {
-                    int soLuong = 1;
-                    double donGia = dv.getDonGia();
-                    double thanhTien = donGia * soLuong;
-
-                    modelDichVu.addRow(new Object[]{
-                            stt++,
-                            dv.getMaDV(),
-                            dv.getTenDV(),
-                            soLuong,
-                            String.format("%,.0f", donGia),
-                            String.format("%,.0f", thanhTien)
-                    });
+                    modelDichVu.addRow(new Object[]{stt++, ct.get("MaDV"), ct.get("TenDV"), soLuong, String.format("%,.0f", donGia), String.format("%,.0f", thanhTien)});
                 }
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
+
         lblTongChiPhi.setText("Tổng chi phí dự kiến: " + modelKeHoach.getValueAt(row, 6) + " VNĐ  ");
+    }
+    private void xuLyTheoDoiTienDo() {
+        int row = tblKeHoach.getSelectedRow();
+
+        if (row < 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Vui lòng chọn kế hoạch điều trị cần theo dõi!",
+                    "Thông báo",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        String maKH = String.valueOf(modelKeHoach.getValueAt(row, 0));
+
+        JFrame parentFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
+
+        PhieuTienDoDieuTri_DAO tienDoDAO = new PhieuTienDoDieuTri_DAO();
+
+        String maLichHen =
+                tienDoDAO.layMaLichHenMoiNhatTheoMaKeHoach(maKH);
+
+        if (maLichHen == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Không tìm thấy lịch hẹn phù hợp để cập nhật tiến độ!",
+                    "Thông báo",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        FormTienDoDieuTriDialog dialog = new FormTienDoDieuTriDialog(parentFrame, maKH, maLichHen);
+
+        dialog.setVisible(true);
+
+        // Cập nhật lại thông tin sau khi đóng màn hình tiến độ
+        loadDanhSachKeHoachTuCSDL();
     }
 }

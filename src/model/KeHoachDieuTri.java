@@ -1,10 +1,12 @@
+
 package model;
 
 import java.time.LocalDate;
 
 public class KeHoachDieuTri {
+
     private String maKeHoach;
-    private BenhNhan maBenhNhan;
+    private HoSoBenhNhan maHoSo;
     private String chanDoan;
     private LocalDate ngayBatDau;
     private LocalDate ngayKetThuc;
@@ -14,10 +16,13 @@ public class KeHoachDieuTri {
     public KeHoachDieuTri() {
     }
 
-    public KeHoachDieuTri(String maKeHoach, BenhNhan maBenhNhan, String chanDoan, 
-                          LocalDate ngayBatDau, LocalDate ngayKetThuc, double chiPhiDuKien, String trangThai) {
+    public KeHoachDieuTri(String maKeHoach, HoSoBenhNhan maHoSo,
+                          String chanDoan, LocalDate ngayBatDau,
+                          LocalDate ngayKetThuc, double chiPhiDuKien,
+                          String trangThai) {
+
         setMaKeHoach(maKeHoach);
-        setMaBenhNhan(maBenhNhan);
+        setMaHoSo(maHoSo);
         setChanDoan(chanDoan);
         setNgayBatDau(ngayBatDau);
         setNgayKetThuc(ngayKetThuc);
@@ -36,15 +41,16 @@ public class KeHoachDieuTri {
         this.maKeHoach = maKeHoach.trim();
     }
 
-    public BenhNhan getMaBenhNhan() {
-        return maBenhNhan;
+    public HoSoBenhNhan getMaHoSo() {
+        return maHoSo;
     }
 
-    public void setMaBenhNhan(BenhNhan maBenhNhan) {
-        if (maBenhNhan == null || maBenhNhan.getMaBenhNhan() == null || maBenhNhan.getMaBenhNhan().trim().isEmpty()) {
-            throw new IllegalArgumentException("Vui lòng chọn thông tin bệnh nhân!");
+    public void setMaHoSo(HoSoBenhNhan maHoSo) {
+        if (maHoSo == null || maHoSo.getMaHoSo() == null
+                || maHoSo.getMaHoSo().trim().isEmpty()) {
+            throw new IllegalArgumentException("Vui lòng chọn hồ sơ bệnh nhân!");
         }
-        this.maBenhNhan = maBenhNhan;
+        this.maHoSo = maHoSo;
     }
 
     public String getChanDoan() {

@@ -56,14 +56,9 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
     private JButton btnTienMat;
     private JButton btnChuyenKhoan;
     private JButton btnThanhToan;
-    private JButton btnThemDichVu;
-    private DichVu_DAO dichVuDAO;
 
     private final Map<String, DichVu> dichVuDaChon = new LinkedHashMap<>();
-    //  private final Map<String, Integer> soLuongDaChon = new LinkedHashMap<>();
     private final Map<String, Integer> soLuongDaChon = new LinkedHashMap<>();
-    private final Map<String, Map<String, DichVu>> dichVuTheoLichHen = new LinkedHashMap<>();
-    private final Map<String, Map<String, Integer>> soLuongTheoLichHen = new LinkedHashMap<>();
     private HoaDonDao hoaDonDao;
     private LichHenDAO lichHenDAO;
     private String maLichHenDangChon = null;
@@ -78,7 +73,6 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
         setLayout(new BorderLayout(10, 10));
         setBackground(MAU_NEN);
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        dichVuDAO = new DichVu_DAO();
         hoaDonDao = new HoaDonDao();
         khuyenMaiDAO = new KhuyenMai_DAO();
         lichHenDAO = new LichHenDAO();
@@ -189,19 +183,10 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
                 BorderFactory.createEmptyBorder(12, 12, 12, 12)
         ));
 
-        // JLabel lblTieuDe = taoTieuDe("Dịch vụ trong lịch hẹn");
-        JPanel pnlTieuDe = new JPanel(new BorderLayout());
-        pnlTieuDe.setBackground(MAU_TRANG);
+        JLabel lblTieuDe = taoTieuDe("Dịch vụ đã hoàn thành");
 
-        JLabel lblTieuDe = taoTieuDe("Dịch vụ trong lịch hẹn");
+        pnl.add(lblTieuDe, BorderLayout.NORTH);
 
-        btnThemDichVu = taoNut("+ Thêm dịch vụ", MAU_TEAL);
-        btnThemDichVu.setPreferredSize(new Dimension(145, 32));
-
-        pnlTieuDe.add(lblTieuDe, BorderLayout.CENTER);
-        pnlTieuDe.add(btnThemDichVu, BorderLayout.EAST);
-
-        pnl.add(pnlTieuDe, BorderLayout.NORTH);
         String[] cot = {
                 "STT",
                 "Tên dịch vụ",
@@ -228,7 +213,6 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
         JScrollPane scrDichVu = new JScrollPane(tblDichVu);
         scrDichVu.setBorder(BorderFactory.createEmptyBorder());
 
-        pnl.add(pnlTieuDe, BorderLayout.NORTH);
         pnl.add(scrDichVu, BorderLayout.CENTER);
 
         return pnl;
@@ -452,7 +436,7 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
         btnTienMat.addActionListener(this);
         btnChuyenKhoan.addActionListener(this);
         btnThanhToan.addActionListener(this);
-        btnThemDichVu.addActionListener(this);
+
     }
 
     @Override
@@ -466,9 +450,6 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
             moDialogChuyenKhoan();
         } else if (source.equals(btnThanhToan)) {
             xuLyLuuHoaDonVaoCSDL();
-        } else if (source.equals(btnThemDichVu)) {
-            moDialogThemDichVu();
-
         }
     }
 
@@ -482,6 +463,9 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
             int row = tblLichHen.getSelectedRow();
             if (row >= 0) {
                 maLichHenDangChon = String.valueOf(modelLichHen.getValueAt(row, 0)).trim();
+                phuongThucThanhToan = "";
+                soTienKhachDua = 0;
+                tienThua = 0;
                 taiThongTinChiTietLichHenTuCSDL(maLichHenDangChon);
                 taiDichVuTheoLichHen(maLichHenDangChon);
             }
@@ -507,72 +491,35 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
     // ==================== CÁC HÀM KHUNG GỌI DAO / CSDL ====================
 
     private void taiDichVuTheoLichHen(String maLH) {
+
         dichVuDaChon.clear();
         soLuongDaChon.clear();
         modelDichVu.setRowCount(0);
 
-        if (dichVuTheoLichHen.containsKey(maLH)) {
-            dichVuDaChon.putAll(dichVuTheoLichHen.get(maLH));
-            soLuongDaChon.putAll(soLuongTheoLichHen.getOrDefault(maLH, new LinkedHashMap<>()));
-        } else {
-            List<DichVu> danhSach = lichHenDAO.getDanhSachDichVuTheoLichHen(maLH);
+        List<DichVu> danhSach =
+                lichHenDAO.getDichVuHoanThanhTheoLichHen(maLH);
 
-            if (danhSach != null) {
-                for (DichVu dv : danhSach) {
-                    if (dv == null || dv.getMaDV() == null) {
-                        continue;
-                    }
+        if (danhSach != null) {
+            for (DichVu dv : danhSach) {
 
-                    String maDV = dv.getMaDV().trim();
-                    dichVuDaChon.put(maDV, dv);
-                    soLuongDaChon.put(maDV, 1);
+                if (dv == null || dv.getMaDV() == null) {
+                    continue;
                 }
+
+                String maDV = dv.getMaDV().trim();
+
+                dichVuDaChon.put(maDV, dv);
+
+                int soLuong = lichHenDAO.getSoLuongDichVuHoanThanh(
+                        maLH, maDV
+                );
+
+                soLuongDaChon.put(maDV, soLuong);
             }
-
-            luuDichVuTamTheoLichHen(maLH);
         }
 
-        capNhatBangDichVu();
+        tuDongApDungKhuyenMai();
     }
-
-    private void luuDichVuTamTheoLichHen(String maLH) {
-        if (maLH == null || maLH.isEmpty()) {
-            return;
-        }
-        dichVuTheoLichHen.put(maLH, new LinkedHashMap<>(dichVuDaChon));
-        soLuongTheoLichHen.put(maLH, new LinkedHashMap<>(soLuongDaChon));
-    }
-
-    private void moDialogThemDichVu() {
-        if (!kiemTraDuLieuThanhToan()) {
-            return;
-        }
-
-        ChonDichVuDialog dialog = new ChonDichVuDialog();
-        dialog.setLocationRelativeTo(this);
-        dialog.setVisible(true);
-
-        DichVu dvDuocChon = dialog.getDichVuDuocChon();
-
-        if (dvDuocChon == null) {
-            return;
-        }
-
-        String maDV = dvDuocChon.getMaDV().trim();
-        int soLuong = dialog.getSoLuongDuocChon();
-
-        if (dichVuDaChon.containsKey(maDV)) {
-            int soLuongCu = soLuongDaChon.getOrDefault(maDV, 0);
-            soLuongDaChon.put(maDV, soLuongCu + soLuong);
-        } else {
-            dichVuDaChon.put(maDV, dvDuocChon);
-            soLuongDaChon.put(maDV, soLuong);
-        }
-
-        luuDichVuTamTheoLichHen(maLichHenDangChon);
-        capNhatBangDichVu();
-    }
-
 
     private void capNhatBangDichVu() {
         modelDichVu.setRowCount(0);
@@ -700,6 +647,32 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
         HoaDon hoaDonTam = new HoaDon();
         return hoaDonTam.tinhTongTien(danhSachChiTiet);
     }
+    private void tuDongApDungKhuyenMai() {
+        khuyenMaiDangApDung = null;
+        tienGiamGia = 0;
+        txtMaGiamGia.setText("");
+
+        double tongTien = tinhTongTienDichVu();
+
+        if (tongTien <= 0 || dichVuDaChon.isEmpty()) {
+            capNhatBangDichVu();
+            return;
+        }
+
+        List<KhuyenMai> dsKhuyenMai = khuyenMaiDAO.getKhuyenMaiHopLe(tongTien);
+
+        List<String> dsMaDVHoaDon = new ArrayList<>(dichVuDaChon.keySet());
+
+        for (KhuyenMai km : dsKhuyenMai) {
+            if (khuyenMaiDAO.kiemTraDichVuApDung(km.getMaKM(), dsMaDVHoaDon)) {
+                khuyenMaiDangApDung = km;
+                txtMaGiamGia.setText(km.getMaThayThe());
+                break;
+            }
+        }
+
+        capNhatBangDichVu();
+    }
 
     private void xuLyApDungMaGiamGia() {
         String maNhap = txtMaGiamGia.getText().trim();
@@ -735,6 +708,13 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
             double tongTien = tinhTongTienDichVu();
             if (tongTien < km.getGiaTriToiThieu()) {
                 JOptionPane.showMessageDialog(this, String.format("Hóa đơn chưa đạt giá trị tối thiểu %.0f VNĐ.", km.getGiaTriToiThieu()), "Thông báo", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            List<String> dsMaDVHoaDon = new ArrayList<>(dichVuDaChon.keySet());
+
+            if (!khuyenMaiDAO.kiemTraDichVuApDung(km.getMaKM(), dsMaDVHoaDon)) {
+
+                JOptionPane.showMessageDialog(this, "Khuyến mãi không áp dụng cho tất cả dịch vụ trong hóa đơn!", "Thông báo", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             khuyenMaiDangApDung = km;
@@ -814,7 +794,9 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
                 );
                 return;
             }
-            String maHD = hoaDonDao.luuHoaDonVaHoanThanhLichHen(maLichHenDangChon, maNV, maKM, chietKhauPhanTram, new HoaDon().getThueVAT(), dsDichVuLuu);
+            boolean kieuThanhToan = phuongThucThanhToan.equals("Chuyển khoản");
+
+            String maHD = hoaDonDao.luuHoaDonVaHoanThanhLichHen(maLichHenDangChon, maNV, maKM, chietKhauPhanTram, new HoaDon().getThueVAT(), kieuThanhToan, dsDichVuLuu);
 
             HoaDon hoaDonVuaLuu = hoaDonDao.getByMaHD(maHD);
 
@@ -926,10 +908,6 @@ public class TaoHoaDonPanel extends JPanel implements ActionListener, MouseListe
         return true;
     }
     private void lamMoiForm() {
-        if (maLichHenDangChon != null) {
-            dichVuTheoLichHen.remove(maLichHenDangChon);
-            soLuongTheoLichHen.remove(maLichHenDangChon);
-        }
 
         dichVuDaChon.clear();
         soLuongDaChon.clear();

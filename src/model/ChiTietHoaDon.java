@@ -13,8 +13,8 @@ public class ChiTietHoaDon {
     public ChiTietHoaDon(HoaDon maHD, DichVu maDV, int soLuong, double donGia) {
         this.maHD = maHD;
         this.maDV = maDV;
-        this.soLuong = soLuong;
-        this.donGia = donGia;
+		setSoLuong(soLuong);
+		setDonGia(donGia);
     }
 
 	public HoaDon getMaHD() {
@@ -50,7 +50,7 @@ public class ChiTietHoaDon {
 	}
 
 	public void setDonGia(double donGia) {
-		if (donGia < 0) {
+		if (donGia <= 0) {
 			throw new IllegalArgumentException("Đơn giá không được âm.");
 		}
 		this.donGia = donGia;

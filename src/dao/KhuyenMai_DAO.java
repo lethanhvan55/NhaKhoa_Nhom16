@@ -475,6 +475,81 @@ public class KhuyenMai_DAO {
             ps.executeBatch();
         }
     }
+    public List<KhuyenMai> getKhuyenMaiHopLe(double tongTien) {
+        List<KhuyenMai> ds = new ArrayList<>();
+
+        String sql = """
+        SELECT MaKM, MaThayThe, TenKM, NgayBatDau, NgayKetThuc,
+               GiaTriToiThieu, ChietKhau, SoLuong, TrangThai
+        FROM KhuyenMai
+        WHERE TrangThai = N'Đang áp dụng'
+          AND NgayBatDau <= CAST(GETDATE() AS DATE)
+          AND NgayKetThuc >= CAST(GETDATE() AS DATE)
+          AND SoLuong > 0
+          AND GiaTriToiThieu <= ?
+        ORDER BY ChietKhau DESC
+        """;
+
+        try (Connection con = ConnectDB.getInstance().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setDouble(1, tongTien);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    KhuyenMai km = new KhuyenMai();
+
+                    km.setMaKM(rs.getString("MaKM"));
+                    km.setMaThayThe(rs.getString("MaThayThe"));
+                    km.setTenKM(rs.getString("TenKM"));
+
+                    Date ngayBD = rs.getDate("NgayBatDau");
+                    Date ngayKT = rs.getDate("NgayKetThuc");
+
+                    if (ngayBD != null) {
+                        km.setNgayBatDau(ngayBD.toLocalDate());
+                    }
+
+                    if (ngayKT != null) {
+                        km.setNgayKetThuc(ngayKT.toLocalDate());
+                    }
+
+                    km.setGiaTriToiThieu(rs.getDouble("GiaTriToiThieu"));
+                    km.setChietKhau(rs.getDouble("ChietKhau"));
+                    km.setSoLuong(rs.getInt("SoLuong"));
+                    km.setTrangThai(rs.getString("TrangThai"));
+
+                    ds.add(km);
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return ds;
+    }
+    public boolean kiemTraDichVuApDung(
+            String maKM, List<String> dsMaDVHoaDon) {
+
+        if (dsMaDVHoaDon == null || dsMaDVHoaDon.isEmpty()) {
+            return false;
+        }
+
+        List<String> dsMaDVKhuyenMai = getMaDichVuTheoMaKM(maKM);
+
+        if (dsMaDVKhuyenMai.isEmpty()) {
+            return false;
+        }
+
+        for (String maDV : dsMaDVHoaDon) {
+            if (!dsMaDVKhuyenMai.contains(maDV)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
 
 }

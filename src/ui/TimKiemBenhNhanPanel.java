@@ -352,6 +352,7 @@ public class TimKiemBenhNhanPanel extends JPanel implements ActionListener, Mous
 
         return new JScrollPane(pnl);
     }
+
     private void hienThiHoSoVaKeHoach(String maBenhNhan) {
 
         // Xóa thông tin hồ sơ bệnh án
@@ -395,12 +396,6 @@ public class TimKiemBenhNhanPanel extends JPanel implements ActionListener, Mous
 
             if (hs.getMaNV() != null) {
                 txtMaNV.setText(hs.getMaNV().getMaNV());
-            }
-
-            if (hs.getMaKeHoach() != null) {
-                txtMaKeHoachHS.setText(
-                        hs.getMaKeHoach().getMaKeHoach()
-                );
             }
 
             txtNgayKham.setText(
@@ -461,6 +456,7 @@ public class TimKiemBenhNhanPanel extends JPanel implements ActionListener, Mous
         if (dsKeHoach != null && !dsKeHoach.isEmpty()) {
             KeHoachDieuTri kh = dsKeHoach.get(0);
 
+            txtMaKeHoachHS.setText(kh.getMaKeHoach());
             txtMaKeHoach.setText(kh.getMaKeHoach());
             txtMaBenhNhanKH.setText(maBenhNhan);
 
@@ -474,22 +470,14 @@ public class TimKiemBenhNhanPanel extends JPanel implements ActionListener, Mous
                             ? kh.getNgayBatDau().toString() : ""
             );
 
-            txtNgayKetThuc.setText(
-                    kh.getNgayKetThuc() != null
-                            ? kh.getNgayKetThuc().toString() : ""
-            );
+            txtNgayKetThuc.setText(kh.getNgayKetThuc() != null ? kh.getNgayKetThuc().toString() : "");
 
-            txtChiPhiDuKien.setText(
-                    String.valueOf(kh.getChiPhiDuKien())
-            );
+            txtChiPhiDuKien.setText(String.valueOf(kh.getChiPhiDuKien()));
 
-            txtTrangThai.setText(
-                    kh.getTrangThai() != null
-                            ? kh.getTrangThai() : ""
-            );
+            txtTrangThai.setText(kh.getTrangThai() != null ? kh.getTrangThai() : "");
         }
-
     }
+
     private void dangKySuKien() {
         btnTimKiem.addActionListener(this);
         btnLamMoi.addActionListener(this);

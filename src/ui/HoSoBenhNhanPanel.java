@@ -1,21 +1,23 @@
 package ui;
 
+import connectDB.ConnectDB;
 import dao.BenhNhan_DAO;
 import dao.HoSoBenhNhan_DAO;
 import dao.KeHoachDieuTri_DAO;
 import dao.NhanVien_DAO;
-import model.HoSoBenhNhan;
-import model.BenhNhan;
-import model.NhanVien;
-import model.KeHoachDieuTri;
+import model.*;
 import utils.GiaoDienStyle;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.sql.Connection;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -23,6 +25,7 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.text.JTextComponent;
 
 import com.toedter.calendar.JDateChooser;
+import dao.LichHenDAO;
 
 public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseListener {
 
@@ -60,11 +63,14 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
     private JButton btnXemChiTiet;
 
     private final String maNVHienTai;
+    private String maLichHenTuCheckIn;
 
     private final HoSoBenhNhan_DAO hoSoDAO = new HoSoBenhNhan_DAO();
     private final BenhNhan_DAO benhNhanDAO = new BenhNhan_DAO();
     private final KeHoachDieuTri_DAO keHoachDAO = new KeHoachDieuTri_DAO();
     private final NhanVien_DAO nhanVienDAO = new NhanVien_DAO();
+    private final LichHenDAO lichHenDAO = new LichHenDAO();
+    private List<DichVu> dsDichVuTuLichHen = new ArrayList<>();
 
     private String tenNVHienTai = "";
     private String maHoSoDangChon = "";
@@ -232,14 +238,17 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         if (maBN == null || maBN.trim().isEmpty()) {
             return;
         }
-        maBenhNhanTuCheckIn = maBN.trim();
 
         xoaForm();
         datTrangThaiBanDau();
 
+        maBenhNhanTuCheckIn = maBN.trim();
+
         txtMaBenhNhan.setText(maBenhNhanTuCheckIn);
 
         khoaForm(false);
+
+        dangThemMoi = true;
 
         btnChonBN.setEnabled(false);
         btnThemBenhNhan.setEnabled(true);
@@ -463,22 +472,35 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         modelTable.setRowCount(0);
 
         List<HoSoBenhNhan> dsHoSo = hoSoDAO.getAllHoSoBenhNhan();
+        List<KeHoachDieuTri> dsKeHoach = keHoachDAO.getAll();
 
-        if (dsHoSo == null) {
-            return;
+        Map<String, String> mapMaKeHoach = new LinkedHashMap<>();
+
+        // Ánh xạ mã hồ sơ -> mã kế hoạch
+        for (KeHoachDieuTri kh : dsKeHoach) {
+            if (kh.getMaHoSo() != null) {
+                mapMaKeHoach.put(
+                        kh.getMaHoSo().getMaHoSo(),
+                        kh.getMaKeHoach()
+                );
+            }
         }
 
         for (HoSoBenhNhan hs : dsHoSo) {
+            String maHS = hs.getMaHoSo();
+
             Object[] row = {
-                    hs.getMaHoSo(),
+                    maHS,
+                    hs.getMaBenhNhan() == null
+                            ? "" : hs.getMaBenhNhan().getMaBenhNhan(),
 
-                    hs.getMaBenhNhan() == null ? "" : hs.getMaBenhNhan().getMaBenhNhan(),
+                    hs.getMaNV() == null
+                            ? "" : hs.getMaNV().getHoTen(),
 
-                    hs.getMaNV() == null ? "" : hs.getMaNV().getHoTen(),
+                    mapMaKeHoach.getOrDefault(maHS, ""),
 
-                    hs.getMaKeHoach() == null ? "" : hs.getMaKeHoach().getMaKeHoach(),
-
-                    hs.getNgayKham() == null ? "" : hs.getNgayKham().toString(),
+                    hs.getNgayKham() == null
+                            ? "" : hs.getNgayKham().toString(),
 
                     hs.getTinhTrangRangMieng(),
                     hs.getChanDoan(),
@@ -504,9 +526,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         return hs.getMaNV() == null ? "" : hs.getMaNV().getHoTen();
     }
 
-    private String layMaKeHoach(HoSoBenhNhan hs) {
-        return hs.getMaKeHoach() == null ? "" : hs.getMaKeHoach().getMaKeHoach();
-    }
+
 
     // ===================== CHỌN HỒ SƠ =====================
 
@@ -583,20 +603,30 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         return value == null ? "" : value.toString();
     }
 
+
     private void batDauThemMoi() {
+
+        // Xóa dữ liệu và mã lịch hẹn của lần chọn trước
         xoaForm();
+
+        maBenhNhanTuCheckIn = null;
+        maLichHenTuCheckIn = null;
 
         JFrame parent = (JFrame) SwingUtilities.getWindowAncestor(this);
 
-        // Mở dialog chọn bệnh nhân theo lịch hẹn
         LocalDate ngayHen = LocalDate.now();
 
-        ChonBenhNhanCoLichHen_Dialog dialog = new ChonBenhNhanCoLichHen_Dialog(parent, ngayHen);
+        ChonBenhNhanCoLichHen_Dialog dialog =
+                new ChonBenhNhanCoLichHen_Dialog(parent, ngayHen);
+
         dialog.setVisible(true);
 
+        // Lấy mã bệnh nhân và mã lịch hẹn được chọn
         String maBN = dialog.getMaBenhNhanChon();
+        String maLH = dialog.getMaLichHenChon();
 
-        if (maBN == null || maBN.trim().isEmpty()) {
+        // Không chọn lịch hẹn hoặc nhấn Hủy
+        if (maBN == null || maLH == null) {
             datTrangThaiBanDau();
             return;
         }
@@ -609,7 +639,42 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
             return;
         }
 
+        // Lưu mã để sử dụng trong quá trình làm việc
         maBenhNhanTuCheckIn = maBN;
+        maLichHenTuCheckIn = maLH;
+
+// Lấy thông tin lịch hẹn đã chọn
+        LichHen lichHen = lichHenDAO.getThongTinLichHen(maLH);
+
+        if (lichHen == null || lichHen.getNgayHen() == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Không tìm thấy thông tin ngày hẹn.",
+                    "Thông báo",
+                    JOptionPane.WARNING_MESSAGE
+            );
+
+            xoaForm();
+            datTrangThaiBanDau();
+            return;
+        }
+
+   // Tự động lấy ngày hẹn làm ngày khám
+        dcNgayKham.setDate(java.sql.Date.valueOf(lichHen.getNgayHen()));
+
+   // Không cho sửa ngày khám để tránh sai lệch khi liên kết
+        dcNgayKham.setEnabled(false);
+
+   // Lấy dịch vụ của lịch hẹn
+        dsDichVuTuLichHen = lichHenDAO.getDanhSachDichVuTheoLichHen(maLichHenTuCheckIn);
+
+        if (dsDichVuTuLichHen == null || dsDichVuTuLichHen.isEmpty()) {
+            hienThiCanhBao("Lịch hẹn này chưa có dịch vụ!");
+            xoaForm();
+            datTrangThaiBanDau();
+            return;
+        }
+
         daHienCanhBao = false;
 
         txtMaBenhNhan.setText(maBN);
@@ -623,6 +688,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         btnXoa.setEnabled(false);
         btnChonBN.setEnabled(false);
     }
+
     private void themHoSo() {
         if (!kiemTraDuLieu()) {
             return;
@@ -633,58 +699,55 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
             return;
         }
 
+        if (maBenhNhanTuCheckIn == null
+                || maBenhNhanTuCheckIn.trim().isEmpty()) {
+            hienThiCanhBao("Vui lòng chọn bệnh nhân từ lịch hẹn!");
+            return;
+        }
+
+        if (maLichHenTuCheckIn == null
+                || maLichHenTuCheckIn.trim().isEmpty()) {
+            hienThiCanhBao("Không tìm thấy mã lịch hẹn!");
+            return;
+        }
+
+        if (dsDichVuTuLichHen == null || dsDichVuTuLichHen.isEmpty()) {
+            hienThiCanhBao("Lịch hẹn chưa có dịch vụ!");
+            return;
+        }
+
         try {
-
-            String maBN = maBenhNhanTuCheckIn;
-
-            if (maBN == null || maBN.trim().isEmpty()) {
-                return;
-            }
+            String maBN = maBenhNhanTuCheckIn.trim();
 
             BenhNhan bn = benhNhanDAO.getBenhNhanTheoMa(maBN);
 
-            java.util.Date ngayKhamDate = dcNgayKham.getDate();
+            if (bn == null) {
+                hienThiCanhBao("Không tìm thấy thông tin bệnh nhân!");
+                return;
+            }
+
+            Date ngayKhamDate = dcNgayKham.getDate();
 
             if (ngayKhamDate == null) {
                 hienThiCanhBao("Vui lòng chọn ngày khám!");
                 return;
             }
 
-            LocalDate ngayKham = ngayKhamDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-
-            String maKH = keHoachDAO.sinhMaKeHoachMoi();
-
-            if (maKH == null || maKH.trim().isEmpty()) {
-                hienThiCanhBao("Không thể sinh mã kế hoạch điều trị!");
-                return;
-            }
-
-            KeHoachDieuTri kh = new KeHoachDieuTri();
-            kh.setMaKeHoach(maKH);
-            kh.setMaBenhNhan(bn);
-            kh.setChanDoan(txtChanDoan.getText().trim());
-            kh.setNgayBatDau(ngayKham);
-            kh.setNgayKetThuc(ngayKham);
-            kh.setChiPhiDuKien(0);
-            kh.setTrangThai("Chưa bắt đầu");
-
-            boolean themKeHoach = keHoachDAO.themKeHoach(kh);
-
-            if (!themKeHoach) {
-                hienThiCanhBao("Thêm kế hoạch điều trị thất bại!");
-                return;
-            }
-
-            txtMaKeHoach.setText(maKH);
+            LocalDate ngayKham = ngayKhamDate.toInstant()
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate();
 
             NhanVien nv = new NhanVien();
             nv.setMaNV(maNVHienTai.trim());
+
+            // =========================================
+            // BƯỚC 1: TẠO HỒ SƠ BỆNH NHÂN TRƯỚC
+            // =========================================
 
             HoSoBenhNhan hs = new HoSoBenhNhan(
                     null,
                     bn,
                     nv,
-                    kh,
                     ngayKham,
                     txtTinhTrangRangMieng.getText().trim(),
                     txtChanDoan.getText().trim(),
@@ -699,43 +762,118 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
 
             boolean themHoSo = hoSoDAO.insert(hs);
 
-            if (themHoSo) {
-                txtMaBenhNhan.setText(maBN);
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Thêm hồ sơ thành công!"
-                                + "\nMã bệnh nhân: " + maBN
-                                + "\nMã hồ sơ: " + hs.getMaHoSo(),
-                        "Thông báo",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-
-                taiDanhSachHoSo();
-                maBenhNhanTuCheckIn = "";
-                xoaForm();
-                tblHoSo.clearSelection();
-                datTrangThaiBanDau();
-
-            } else {
-                hienThiCanhBao(
-                        "Bệnh nhân đã được thêm với mã " + maBN
-                                + ", nhưng hồ sơ chưa thêm được. "
-                                + "Kiểm tra mã nhân viên, mã kế hoạch và Console."
-                );
+            if (!themHoSo) {
+                hienThiCanhBao("Thêm hồ sơ bệnh nhân thất bại!");
+                return;
             }
+
+            // DAO đã tự sinh mã và gán vào đối tượng hs
+            String maHS = hs.getMaHoSo();
+
+            // =========================================
+            // BƯỚC 2: TẠO KẾ HOẠCH ĐIỀU TRỊ
+            // =========================================
+
+            String maKH = keHoachDAO.sinhMaKeHoachMoi();
+
+            if (maKH == null || maKH.trim().isEmpty()) {
+                hienThiCanhBao(
+                        "Đã tạo hồ sơ " + maHS
+                                + " nhưng không thể sinh mã kế hoạch điều trị!"
+                );
+                return;
+            }
+
+            KeHoachDieuTri kh = new KeHoachDieuTri();
+            kh.setMaKeHoach(maKH);
+            kh.setMaHoSo(hs);
+            kh.setChanDoan(txtChanDoan.getText().trim());
+            kh.setNgayBatDau(ngayKham);
+            kh.setNgayKetThuc(ngayKham);
+            kh.setTrangThai("Chưa thực hiện");
+
+            // =========================================
+            // BƯỚC 3: ĐƯA DỊCH VỤ LỊCH HẸN VÀO KẾ HOẠCH
+            // =========================================
+
+            List<Map<String, Object>> dsChiTietDV = new ArrayList<>();
+
+            double tongChiPhi = 0;
+
+            for (DichVu dv : dsDichVuTuLichHen) {
+                Map<String, Object> chiTiet = new LinkedHashMap<>();
+
+                chiTiet.put("MaDV", dv.getMaDV());
+                chiTiet.put("SoLuong", 1);
+                chiTiet.put("DonGia", dv.getDonGia());
+
+                dsChiTietDV.add(chiTiet);
+
+                tongChiPhi += dv.getDonGia();
+            }
+
+            kh.setChiPhiDuKien(tongChiPhi);
+
+            // Thêm kế hoạch và các dịch vụ chi tiết
+            boolean themKeHoach = keHoachDAO.themKeHoachVaChiTiet(kh, dsChiTietDV);
+
+            if (!themKeHoach) {
+                hienThiCanhBao(
+                        "Đã tạo hồ sơ " + maHS
+                                + " nhưng thêm kế hoạch điều trị thất bại!"
+                );
+                return;
+            }
+
+            // =========================================
+            // BƯỚC 4: LIÊN KẾT LỊCH HẸN VỚI HỒ SƠ
+            // =========================================
+
+            boolean capNhatLichHen;
+
+            try (Connection con = ConnectDB.getInstance().getConnection()) {
+                capNhatLichHen = lichHenDAO.capNhatMaHoSo(con, maLichHenTuCheckIn, maHS);
+            }
+
+            if (!capNhatLichHen) {
+                hienThiCanhBao(
+                        "Đã tạo hồ sơ và kế hoạch điều trị thành công, "
+                                + "nhưng chưa liên kết được hồ sơ với lịch hẹn!"
+                );
+                return;
+            }
+
+            // =========================================
+            // BƯỚC 5: THÔNG BÁO VÀ LÀM MỚI
+            // =========================================
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Tạo hồ sơ và kế hoạch điều trị thành công!"
+                            + "\nMã bệnh nhân: " + maBN
+                            + "\nMã hồ sơ: " + maHS
+                            + "\nMã kế hoạch: " + maKH,
+                    "Thông báo",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            taiDanhSachHoSo();
+
+            xoaForm();
+            tblHoSo.clearSelection();
+            datTrangThaiBanDau();
 
         } catch (Exception ex) {
             ex.printStackTrace();
 
             JOptionPane.showMessageDialog(
                     this,
-                  "Lỗi khi thêm hồ sơ: " + ex.getMessage(),
+                    "Lỗi khi thêm hồ sơ: " + ex.getMessage(),
                     "Lỗi",
                     JOptionPane.ERROR_MESSAGE
             );
         }
     }
-
     // ===================== SỬA HỒ SƠ =====================
 
     private void suaHoSo() {
@@ -755,12 +893,8 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
                     .toLocalDate();
 
             String maBN = txtMaBenhNhan.getText().trim();
-            String maKH = txtMaKeHoach.getText().trim();
-
-            if (maBN.isEmpty() || maKH.isEmpty()) {
-                hienThiCanhBao(
-                        "Mã bệnh nhân và mã kế hoạch không được để trống."
-                );
+            if (maBN.isEmpty()) {
+                hienThiCanhBao("Mã bệnh nhân không được để trống.");
                 return;
             }
 
@@ -788,14 +922,11 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
                 return;
             }
 
-            KeHoachDieuTri kh = new KeHoachDieuTri();
-            kh.setMaKeHoach(maKH);
 
             HoSoBenhNhan hs = new HoSoBenhNhan(
                     maHoSoDangChon,
                     bn,
                     nv,
-                    kh,
                     ngayKham,
                     txtTinhTrangRangMieng.getText().trim(),
                     txtChanDoan.getText().trim(),
@@ -984,6 +1115,8 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         maNhanVienDangChon = "";
         maKeHoachDangChon = "";
         maBenhNhanTuCheckIn = "";
+        maLichHenTuCheckIn = null;
+        dsDichVuTuLichHen.clear();
 
         daHienCanhBao = false;
     }

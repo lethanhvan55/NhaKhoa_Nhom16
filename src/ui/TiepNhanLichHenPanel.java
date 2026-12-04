@@ -297,7 +297,7 @@ public class TiepNhanLichHenPanel extends JPanel
     private String sinhMaTuDong() {
         try {
             List<model.LichHen> ds = lichHenDAO.getDanhSachLichHenModel();
-            if (ds == null || ds.isEmpty()) return "LH000001";
+            if (ds == null || ds.isEmpty()) return "LH0001";
             int max = 0;
             for (model.LichHen lh : ds) {
                 try {
@@ -307,7 +307,7 @@ public class TiepNhanLichHenPanel extends JPanel
             }
             return String.format("LH%04d", max + 1);
         } catch (Exception e) {
-            return "LH000001";
+            return "LH0001";
         }
     }
 

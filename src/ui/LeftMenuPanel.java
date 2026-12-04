@@ -88,6 +88,7 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
     private JButton btnTaoHoaDon;
     private JButton btnTraCuuHoaDon;
     private JButton btnKhuyenMai;
+    private JButton btnKetCa;
 
     private JButton nutDangChon;
 
@@ -242,11 +243,14 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         btnTaoHoaDon = taoNutCon("Tạo hóa đơn", FontAwesomeSolid.CALENDAR_CHECK);
         btnTraCuuHoaDon = taoNutCon("Tra cứu hóa đơn",FontAwesomeSolid.SEARCH);
         btnKhuyenMai = taoNutCon("Khuyến mãi",FontAwesomeSolid.TAG);
+        btnKetCa = taoNutCon("Kết ca thu ngân", FontAwesomeSolid.MONEY_BILL);
+
 
         pnlMenuHoaDon = taoPanelMenuCon();
         pnlMenuHoaDon.add(btnTaoHoaDon);
         pnlMenuHoaDon.add(btnTraCuuHoaDon);
         pnlMenuHoaDon.add(btnKhuyenMai);
+        pnlMenuHoaDon.add(btnKetCa);
         pnlMenuHoaDon.setVisible(false);
 
         btnHoTro = taoNutMenu("Hỗ trợ", FontAwesomeSolid.QUESTION_CIRCLE);
@@ -538,6 +542,10 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         else if (o == btnKhuyenMai) {
             capNhatMauNut(btnKhuyenMai);
             parentView.hienThiManHinh("Khuyến mãi");
+        }
+        else if (o == btnKetCa) {
+            capNhatMauNut(btnKetCa);
+            parentView.hienThiManHinh("Kết ca");
         }
         else if (o == btnHoTro) {
             capNhatMauNut(btnHoTro);
