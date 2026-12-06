@@ -106,7 +106,7 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
     private boolean dangMoDichVu = false;
     private boolean dangMoVatTu = false;
     private boolean dangMoHoaDon = false;
-    private boolean dangMoDichTri;
+   private boolean dangMoDichTri;
 
     public LeftMenuPanel(MainFrame view) {
         this.parentView = view;
@@ -121,10 +121,8 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
 
         JScrollPane scrMenu = new JScrollPane(pnlDanhSachManHinh);
         scrMenu.setBorder(null);
-        scrMenu.setHorizontalScrollBarPolicy(
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        scrMenu.setVerticalScrollBarPolicy(
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrMenu.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrMenu.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scrMenu.getVerticalScrollBar().setUnitIncrement(16);
         scrMenu.setBackground(mauMenu);
         scrMenu.getViewport().setBackground(mauMenu);
@@ -407,7 +405,6 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         pnlDanhSachManHinh.repaint();
     }
 
-
     private void capNhatMenuCon(JPanel panel, JButton nut,
                                 boolean dangMo, String tenGoc) {
 
@@ -427,7 +424,6 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         pnlDanhSachManHinh.revalidate();
         pnlDanhSachManHinh.repaint();
     }
-
 
     @Override
     public void actionPerformed(ActionEvent e) {
@@ -599,8 +595,7 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
         // =========================
         // QUẢN LÝ
         // =========================
-        if ("Quản lý".equalsIgnoreCase(role)
-                || "Quản trị viên".equalsIgnoreCase(role)) {
+        if ("Quản lý".equalsIgnoreCase(role) || "Quản trị viên".equalsIgnoreCase(role)) {
 
             // Nhân viên
             pnlMenuNhanVien.add(btnTimKiemNhanVien);
@@ -613,6 +608,10 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
             pnlMenuThongKe.add(btnThongKeDoanhThu);
             pnlMenuThongKe.add(btnThongKeDichVu);
             pnlMenuThongKe.add(btnThongKeKhachHang);
+
+            Dimension kichThuocThongKe = pnlMenuThongKe.getPreferredSize();
+
+            pnlMenuThongKe.setMaximumSize(new Dimension(215, kichThuocThongKe.height));
 
             pnlMenuNhanVien.add(btnThongKe);
             pnlMenuNhanVien.add(pnlMenuThongKe);
@@ -667,7 +666,6 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
 
             themNhomMenu(btnHoaDon, pnlMenuHoaDon, sepHoaDon);
         }
-
         // =========================
         // NHA SĨ
         // =========================
@@ -686,21 +684,15 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
             themNhomMenu(btnBenhNhan, pnlMenuBenhNhan, sepBenhNhan);
         }
 
-        // Hỗ trợ luôn hiển thị
         pnlDanhSachManHinh.add(btnHoTro);
 
-        // Cập nhật trạng thái giao diện
         nutDangChon = null;
         capNhatMauNut(btnTrangChu);
 
         pnlDanhSachManHinh.revalidate();
         pnlDanhSachManHinh.repaint();
 
-        if (parentView != null) {
-            parentView.hienThiManHinh("Trang chủ");
-        }
     }
-
 
     private void capNhatDuongKeTheoNutCha() {
         if (sepTrangChu != null) sepTrangChu.setVisible(btnTrangChu.isVisible());
@@ -761,10 +753,7 @@ public class LeftMenuPanel extends JPanel implements ActionListener {
             // Giới hạn chiều cao theo đúng số lượng chức năng
             Dimension kichThuoc = menuCon.getPreferredSize();
 
-            menuCon.setMaximumSize(new Dimension(
-                    215,
-                    kichThuoc.height
-            ));
+            menuCon.setMaximumSize(new Dimension(215, kichThuoc.height));
 
             pnlDanhSachManHinh.add(menuCon);
         }
