@@ -400,13 +400,17 @@ public class DangNhapPanel extends JFrame implements ActionListener {
                             JOptionPane.INFORMATION_MESSAGE
                     );
 
-                    PhienDangNhap.setPhien(maNV, tenHienThi, tk.getQuyen());
+                    // Lấy quyền từ tài khoản đăng nhập
+                    String quyen = tk.getQuyen() == null ? "" : tk.getQuyen().trim();
+
+                    PhienDangNhap.setPhien(maNV, tenHienThi, quyen);
 
                     MainFrame view = new MainFrame(maNV);
-                    view.capNhatThongTinNguoiDung(tenHienThi, tk.getQuyen());
+                    view.capNhatThongTinNguoiDung(tenHienThi, quyen);
                     view.setVisible(true);
 
                     this.dispose();
+
                 }
                 else { JOptionPane.showMessageDialog(this,
                         "Tài khoản hoặc mật khẩu không chính xác!",
