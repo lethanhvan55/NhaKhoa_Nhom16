@@ -96,15 +96,11 @@ public class HoSoBenhNhan_DAO {
             return false;
         }
 
-        if (hs.getMaBenhNhan() == null
-                || hs.getMaBenhNhan().getMaBenhNhan() == null
-                || hs.getMaBenhNhan().getMaBenhNhan().trim().isEmpty()) {
+        if (hs.getMaBenhNhan() == null || hs.getMaBenhNhan().getMaBenhNhan() == null || hs.getMaBenhNhan().getMaBenhNhan().trim().isEmpty()) {
             return false;
         }
 
-        if (hs.getMaNV() == null
-                || hs.getMaNV().getMaNV() == null
-                || hs.getMaNV().getMaNV().trim().isEmpty()) {
+        if (hs.getMaNV() == null || hs.getMaNV().getMaNV() == null || hs.getMaNV().getMaNV().trim().isEmpty()) {
             return false;
         }
 
@@ -233,31 +229,31 @@ public class HoSoBenhNhan_DAO {
     }
 
     // ================= XÓA HỒ SƠ BỆNH NHÂN =================
-    public boolean delete(String maHoSo) {
-
-        if (maHoSo == null || maHoSo.trim().isEmpty()) {
-            return false;
-        }
-
-        String sql = "DELETE FROM HoSoBenhNhan WHERE MaHoSo = ?";
-
-        Connection con = ConnectDB.getConnection();
-
-        if (con == null) {
-            return false;
-        }
-
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-
-            ps.setString(1, maHoSo.trim());
-
-            return ps.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
+//    public boolean delete(String maHoSo) {
+//
+//        if (maHoSo == null || maHoSo.trim().isEmpty()) {
+//            return false;
+//        }
+//
+//        String sql = "DELETE FROM HoSoBenhNhan WHERE MaHoSo = ?";
+//
+//        Connection con = ConnectDB.getConnection();
+//
+//        if (con == null) {
+//            return false;
+//        }
+//
+//        try (PreparedStatement ps = con.prepareStatement(sql)) {
+//
+//            ps.setString(1, maHoSo.trim());
+//
+//            return ps.executeUpdate() > 0;
+//
+//        } catch (SQLException e) {
+//            e.printStackTrace();
+//            return false;
+//        }
+//    }
 
     // ================= SINH MÃ HỒ SƠ MỚI =================
     public String sinhMaHoSoMoi() {
@@ -346,8 +342,7 @@ public class HoSoBenhNhan_DAO {
             return false;
         }
 
-        if (hs.getTinhTrangRangMieng() == null
-                || hs.getTinhTrangRangMieng().trim().isEmpty()) {
+        if (hs.getTinhTrangRangMieng() == null || hs.getTinhTrangRangMieng().trim().isEmpty()) {
             return false;
         }
 
@@ -355,8 +350,7 @@ public class HoSoBenhNhan_DAO {
             return false;
         }
 
-        if (hs.getPhuongPhapDieuTri() == null
-                || hs.getPhuongPhapDieuTri().trim().isEmpty()) {
+        if (hs.getPhuongPhapDieuTri() == null || hs.getPhuongPhapDieuTri().trim().isEmpty()) {
             return false;
         }
 
