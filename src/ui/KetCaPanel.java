@@ -3,6 +3,8 @@ package ui;
 
 import javax.swing.*;
 import javax.swing.border.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 
 import java.awt.*;
@@ -501,46 +503,37 @@ public class KetCaPanel extends JPanel implements ActionListener {
         JPanel pnlTienMat = new JPanel(new BorderLayout(15, 0));
 
         pnlTienMat.setBackground(Color.WHITE);
-        pnlTienMat.setBorder(
-                new EmptyBorder(15, 20, 15, 20)
-        );
-
-        JLabel lblTenTienMat = new JLabel(
-                "Tiền mặt thực tế"
-        );
-
-        lblTenTienMat.setFont(
-                new Font("Arial", Font.PLAIN, 16)
-        );
-
+        pnlTienMat.setBorder(new EmptyBorder(15, 20, 15, 20));
+        JLabel lblTenTienMat = new JLabel("Tiền mặt thực tế");
+        lblTenTienMat.setFont(new Font("Arial", Font.PLAIN, 16));
         lblTenTienMat.setForeground(CHU);
 
         txtTienMatThucTe = new JTextField();
+        txtTienMatThucTe.setFont(new Font("Arial", Font.PLAIN, 16));
+        txtTienMatThucTe.setPreferredSize(new Dimension(180, 38));
 
-        txtTienMatThucTe.setFont(
-                new Font("Arial", Font.PLAIN, 16)
-        );
+        txtTienMatThucTe.setBorder(BorderFactory.createCompoundBorder(new LineBorder(VIEN, 1, true), new EmptyBorder(5, 10, 5, 10)));
+        txtTienMatThucTe.getDocument().addDocumentListener(new DocumentListener() {
 
-        txtTienMatThucTe.setPreferredSize(
-                new Dimension(180, 38)
-        );
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                capNhatChenhLech();
+            }
 
-        txtTienMatThucTe.setBorder(
-                BorderFactory.createCompoundBorder(
-                        new LineBorder(VIEN, 1, true),
-                        new EmptyBorder(5, 10, 5, 10)
-                )
-        );
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                capNhatChenhLech();
+            }
 
-        pnlTienMat.add(
-                lblTenTienMat,
-                BorderLayout.WEST
-        );
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                capNhatChenhLech();
+            }
+        });
 
-        pnlTienMat.add(
-                txtTienMatThucTe,
-                BorderLayout.EAST
-        );
+        pnlTienMat.add(lblTenTienMat, BorderLayout.WEST);
+
+        pnlTienMat.add(txtTienMatThucTe, BorderLayout.EAST);
 
         // Chênh lệch
         JPanel pnlChenhLech = new JPanel(new BorderLayout());
@@ -551,37 +544,20 @@ public class KetCaPanel extends JPanel implements ActionListener {
         );
 
         JLabel lblTenChenhLech = new JLabel("Chênh lệch");
-
-        lblTenChenhLech.setFont(
-                new Font("Arial", Font.PLAIN, 16)
-        );
-
+        lblTenChenhLech.setFont(new Font("Arial", Font.PLAIN, 16));
         lblTenChenhLech.setForeground(CHU);
-
         lblChenhLech = new JLabel("—");
 
-        lblChenhLech.setFont(
-                new Font("Arial", Font.BOLD, 17)
-        );
+        lblChenhLech.setFont(new Font("Arial", Font.BOLD, 17));
 
         lblChenhLech.setForeground(XANH);
-        lblChenhLech.setHorizontalAlignment(
-                SwingConstants.RIGHT
-        );
+        lblChenhLech.setHorizontalAlignment(SwingConstants.RIGHT);
 
-        pnlChenhLech.add(
-                lblTenChenhLech,
-                BorderLayout.WEST
-        );
+        pnlChenhLech.add(lblTenChenhLech, BorderLayout.WEST);
 
-        pnlChenhLech.add(
-                lblChenhLech,
-                BorderLayout.EAST
-        );
-
+        pnlChenhLech.add(lblChenhLech, BorderLayout.EAST);
         pnl.add(pnlTienMat);
         pnl.add(pnlChenhLech);
-
         return pnl;
     }
 
@@ -592,25 +568,14 @@ public class KetCaPanel extends JPanel implements ActionListener {
 
         pnl.setBackground(Color.WHITE);
 
-        pnl.setBorder(new CompoundBorder(
-                new LineBorder(VIEN, 1, true),
-                new EmptyBorder(14, 18, 14, 18)
-        ));
+        pnl.setBorder(new CompoundBorder(new LineBorder(VIEN, 1, true), new EmptyBorder(14, 18, 14, 18)));
 
         JLabel lbl = new JLabel("Ghi chú kết ca");
-
-        lbl.setFont(
-                new Font("Arial", Font.BOLD, 16)
-        );
+        lbl.setFont(new Font("Arial", Font.BOLD, 16));
 
         lbl.setForeground(CHU);
-
         txtGhiChu = new JTextArea(3, 20);
-
-        txtGhiChu.setFont(
-                new Font("Arial", Font.PLAIN, 14)
-        );
-
+        txtGhiChu.setFont(new Font("Arial", Font.PLAIN, 14));
         txtGhiChu.setLineWrap(true);
         txtGhiChu.setWrapStyleWord(true);
 
@@ -628,6 +593,49 @@ public class KetCaPanel extends JPanel implements ActionListener {
         pnl.add(scroll, BorderLayout.CENTER);
 
         return pnl;
+    }
+    // ================= CẬP NHẬT CHÊNH LỆCH =================
+    // ================= CẬP NHẬT CHÊNH LỆCH =================
+    private void capNhatChenhLech() {
+
+        if (phieuDangKetCa == null) {
+            lblChenhLech.setText("—");
+            lblChenhLech.setForeground(XANH);
+            return;
+        }
+
+        String tienNhap = txtTienMatThucTe.getText().trim();
+
+        if (tienNhap.isEmpty()) {
+            lblChenhLech.setText("Chưa xác định");
+            lblChenhLech.setForeground(XANH);
+            return;
+        }
+
+        try {
+            String soTien = tienNhap.replaceAll("[^0-9]", "");
+
+            if (soTien.isEmpty()) {
+                lblChenhLech.setText("Không hợp lệ");
+                lblChenhLech.setForeground(GiaoDienStyle.MAU_DO);
+                return;
+            }
+
+            double tienMatThucTe = Double.parseDouble(soTien);
+            double chenhLech = tienMatThucTe - phieuDangKetCa.getTongTienMat();
+
+            lblChenhLech.setText(dinhDangTien.format(chenhLech) + " đ");
+
+            if (chenhLech < 0) {
+                lblChenhLech.setForeground(GiaoDienStyle.MAU_DO);
+            } else {
+                lblChenhLech.setForeground(XANH);
+            }
+
+        } catch (NumberFormatException e) {
+            lblChenhLech.setText("Không hợp lệ");
+            lblChenhLech.setForeground(GiaoDienStyle.MAU_DO);
+        }
     }
 
     // ================= NÚT CHỨC NĂNG =================
@@ -648,38 +656,23 @@ public class KetCaPanel extends JPanel implements ActionListener {
                 CHU
         );
 
-        dinhDangNut(
-                btnXacNhan,
-                XANH,
-                Color.WHITE
-        );
-
+        dinhDangNut(btnXacNhan, XANH, Color.WHITE);
         pnl.add(btnHuyBo);
         pnl.add(btnXacNhan);
 
         return pnl;
     }
 
-    private void dinhDangNut(
-            JButton btn,
-            Color nen,
-            Color chu) {
+    private void dinhDangNut(JButton btn, Color nen, Color chu) {
 
-        btn.setFont(
-                new Font("Arial", Font.BOLD, 14)
-        );
-
+        btn.setFont(new Font("Arial", Font.BOLD, 14));
         btn.setForeground(chu);
         btn.setBackground(nen);
         btn.setFocusPainted(false);
 
-        btn.setBorder(
-                new EmptyBorder(12, 25, 12, 25)
-        );
+        btn.setBorder(new EmptyBorder(12, 25, 12, 25));
 
-        btn.setCursor(
-                new Cursor(Cursor.HAND_CURSOR)
-        );
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         btn.setOpaque(true);
     }
@@ -755,10 +748,9 @@ public class KetCaPanel extends JPanel implements ActionListener {
         lblChuyenKhoan.setText(dinhDangTien.format(phieuDangKetCa.getTongChuyenKhoan()) + " đ");
         lblTongDoanhThu.setText(dinhDangTien.format(phieuDangKetCa.getTongDoanhThu()) + " đ");
 
-        lblChenhLech.setText("Chưa xác định");
-
         txtTienMatThucTe.setText("");
         txtGhiChu.setText("");
+        capNhatChenhLech();
 
         btnXacNhan.setEnabled(true);
     }
@@ -861,7 +853,7 @@ public class KetCaPanel extends JPanel implements ActionListener {
         } else if (o.equals(btnHuyBo)) {
             txtTienMatThucTe.setText("");
             txtGhiChu.setText("");
-
+            capNhatChenhLech();
             taiThongTinKetCa();
         }
     }

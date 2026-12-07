@@ -56,7 +56,7 @@ public class HoaDonDao {
                 hd.setNgayLap(ngayLap == null ? null : ngayLap.toLocalDateTime());
 
                 hd.setChietKhau(rs.getDouble("ChietKhau"));
-                hd.setThueVAT(rs.getDouble("VAT") / 100.0);
+                hd.setThueVAT(rs.getDouble("VAT"));
                 hd.setKieuThanhToan(rs.getBoolean("KieuThanhToan"));
                 hd.setTrangThai(rs.getString("TrangThai"));
                 String maKM = rs.getString("MaKM");
@@ -132,7 +132,7 @@ public class HoaDonDao {
                     Timestamp ngayLap = rs.getTimestamp("NgayLap");
                     hd.setNgayLap(ngayLap == null ? null : ngayLap.toLocalDateTime());
                     hd.setChietKhau(rs.getDouble("ChietKhau"));
-                    hd.setThueVAT(rs.getDouble("VAT") / 100.0);
+                    hd.setThueVAT(rs.getDouble("VAT"));
                     hd.setKieuThanhToan(rs.getBoolean("KieuThanhToan"));
                     hd.setTrangThai(rs.getString("TrangThai"));
 

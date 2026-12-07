@@ -11,7 +11,7 @@ public class HoaDon {
     private LichHen maLichHen;
     private LocalDateTime ngayLap;
     private double chietKhau;
-    private double thueVAT = 0.1;
+    private double thueVAT = 10;
     private KhuyenMai maKM;
     private boolean kieuThanhToan;
     private String trangThai;
@@ -86,7 +86,7 @@ public class HoaDon {
     }
 
     public void setThueVAT(double thueVAT) {
-        if (thueVAT < 0 || thueVAT > 1) {
+        if (thueVAT < 0 || thueVAT > 100) {
             throw new IllegalArgumentException("VAT phải nằm trong khoảng từ 0 đến 1.");
         }
         this.thueVAT = thueVAT;
@@ -142,7 +142,7 @@ public class HoaDon {
     }
     public double tinhTienVAT(double tongTien) {
         double tienSauGiam = tinhTienSauGiam(tongTien);
-        return tienSauGiam * thueVAT;
+        return tienSauGiam * thueVAT / 100.0;
     }
 
     public double tinhTongThanhToan(double tongTien) {
