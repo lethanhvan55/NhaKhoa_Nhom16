@@ -69,85 +69,82 @@ public class PhieuKetCa_DAO {
     // =====================================================
     // LẤY THÔNG TIN KẾT CA
     // =====================================================
+
     public PhieuKetCa layThongTinKetCa(String maNV, LocalDate ngay) {
 
+        LocalTime gioHienTai = LocalTime.now();
+        String caDuocChon = null;
+
+        // 1. Xác định ca theo giờ hiện tại
+        if (!gioHienTai.isBefore(LocalTime.of(7, 30))
+                && gioHienTai.isBefore(LocalTime.of(11, 30))) {
+            caDuocChon = "Ca sáng (07:30 - 11:30)";
+        } else if (!gioHienTai.isBefore(LocalTime.of(13, 30))
+                && gioHienTai.isBefore(LocalTime.of(17, 30))) {
+            caDuocChon = "Ca chiều (13:30 - 17:30)";
+        } else if (!gioHienTai.isBefore(LocalTime.of(18, 0))
+                && gioHienTai.isBefore(LocalTime.of(21, 0))) {
+            caDuocChon = "Ca tối (18:00 - 21:00)";
+        }
+
+        // Không nằm trong thời gian của ca nào
+        if (caDuocChon == null) {
+            return null;
+        }
+
         String sqlCa = """
-            SELECT CaLamViec
-            FROM LichLamViec
-            WHERE MaNhanVien = ?
-              AND NgayPhanCong = ?
-              AND TrangThai = N'Đã phân công'
-        """;
+        SELECT COUNT(*)
+        FROM LichLamViec
+        WHERE MaNhanVien = ?
+          AND NgayPhanCong = ?
+          AND CaLamViec = ?
+          AND TrangThai = N'Đã phân công'
+    """;
 
         try (Connection con = ConnectDB.getInstance().getConnection();
              PreparedStatement ps = con.prepareStatement(sqlCa)) {
 
             ps.setString(1, maNV);
             ps.setDate(2, java.sql.Date.valueOf(ngay));
+            ps.setString(3, caDuocChon);
 
-            String caDuocChon = null;
-            LocalTime gioKetThucDuocChon = null;
-
-            // 1. Tìm ca được phân công và chưa kết ca
             try (ResultSet rs = ps.executeQuery()) {
-
-                while (rs.next()) {
-
-                    String ca = rs.getString("CaLamViec");
-                    LocalTime gioKetThuc = layGioKetThuc(ca);
-
-                    if (gioKetThuc == null) {
-                        continue;
-                    }
-
-                    // Bỏ qua ca đã kết ca
-                    if (daKetCa(con, maNV, ngay, ca)) {
-                        continue;
-                    }
-
-                    // Chọn ca có giờ kết thúc muộn nhất
-                    if (gioKetThucDuocChon == null || gioKetThuc.isAfter(gioKetThucDuocChon)) {
-                        caDuocChon = ca;
-                        gioKetThucDuocChon = gioKetThuc;
-                    }
+                if (!rs.next() || rs.getInt(1) == 0) {
+                    return null;
                 }
             }
 
-            // Không có ca đủ điều kiện kết ca
-            if (caDuocChon == null) {
+            // 2. Kiểm tra ca đã kết ca chưa
+            if (daKetCa(con, maNV, ngay, caDuocChon)) {
                 return null;
             }
 
-            // 2. Xác định khoảng thời gian của ca
             LocalTime gioBatDau = layGioBatDau(caDuocChon);
-
-            if (gioBatDau == null) {
-                return null;
-            }
+            LocalTime gioKetThuc = layGioKetThuc(caDuocChon);
 
             LocalDateTime thoiGianBatDau = LocalDateTime.of(ngay, gioBatDau);
-            LocalDateTime thoiGianKetThuc = LocalDateTime.of(ngay, gioKetThucDuocChon);
+            LocalDateTime thoiGianKetThuc = LocalDateTime.of(ngay, gioKetThuc);
 
             // 3. Tính doanh thu theo hình thức thanh toán
             String sqlDoanhThu = """
-                SELECT KieuThanhToan, SUM(TongThanhToan) AS TongTien
-                FROM (
-                    SELECT
-                        hd.MaHD,
-                        hd.KieuThanhToan,
-                        SUM(ct.SoLuong * ct.DonGia)
-                        * (1 - hd.ChietKhau / 100.0)
-                        * (1 + hd.VAT / 100.0) AS TongThanhToan
-                    FROM HoaDon hd
-                    JOIN ChiTietHoaDon ct ON hd.MaHD = ct.MaHD
-                    WHERE hd.MaNV = ?
-                      AND hd.TrangThai = N'Đã thanh toán'
-                      AND hd.NgayLap >= ?
-                      AND hd.NgayLap <= ?
-                    GROUP BY hd.MaHD, hd.KieuThanhToan, hd.ChietKhau, hd.VAT
-                ) AS DoanhThuTheoHoaDon
-                GROUP BY KieuThanhToan
-            """;
+            SELECT KieuThanhToan, SUM(TongThanhToan) AS TongTien
+            FROM (
+                SELECT
+                    hd.MaHD,
+                    hd.KieuThanhToan,
+                    SUM(ct.SoLuong * ct.DonGia)
+                    * (1 - hd.ChietKhau / 100.0)
+                    * (1 + hd.VAT / 100.0) AS TongThanhToan
+                FROM HoaDon hd
+                JOIN ChiTietHoaDon ct ON hd.MaHD = ct.MaHD
+                WHERE hd.MaNV = ?
+                  AND hd.TrangThai = N'Đã thanh toán'
+                  AND hd.NgayLap >= ?
+                  AND hd.NgayLap <= ?
+                GROUP BY hd.MaHD, hd.KieuThanhToan, hd.ChietKhau, hd.VAT
+            ) AS DoanhThuTheoHoaDon
+            GROUP BY KieuThanhToan
+        """;
 
             double tongTienMat = 0;
             double tongChuyenKhoan = 0;
@@ -159,9 +156,7 @@ public class PhieuKetCa_DAO {
                 psDoanhThu.setTimestamp(3, Timestamp.valueOf(thoiGianKetThuc));
 
                 try (ResultSet rsDoanhThu = psDoanhThu.executeQuery()) {
-
                     while (rsDoanhThu.next()) {
-
                         boolean chuyenKhoan = rsDoanhThu.getBoolean("KieuThanhToan");
                         double tongTien = rsDoanhThu.getDouble("TongTien");
 
@@ -174,7 +169,7 @@ public class PhieuKetCa_DAO {
                 }
             }
 
-            // 4. Tạo đối tượng thông tin kết ca
+            // 4. Tạo thông tin phiếu kết ca
             PhieuKetCa phieu = new PhieuKetCa();
 
             phieu.setMaNV(maNV);
@@ -193,6 +188,7 @@ public class PhieuKetCa_DAO {
 
         return null;
     }
+
 
     // =====================================================
     // LẤY DANH SÁCH HÓA ĐƠN TRONG CA

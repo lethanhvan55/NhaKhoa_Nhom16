@@ -176,18 +176,35 @@ GO
 INSERT INTO LichLamViec
     (MaPhanCong, NgayPhanCong, CaLamViec, MaNhanVien, TrangThai, GhiChu)
 VALUES
--- Ngày 01/04/2026
-('PC0001', '2026-04-01', N'Ca sáng (07:30 - 11:30)','NV0002', N'Đã phân công', N'Trực phòng P00003'),
--- Ngày 05/04/2026
-('PC0002', '2026-04-05', N'Ca chiều (13:30 - 17:30)','NV0003', N'Đã phân công', N'Trực phòng P00002'),
--- Ngày 03/12/2026
-('PC0003', '2026-12-03', N'Ca sáng (07:30 - 11:30)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
-('PC0004', '2026-12-03', N'Ca chiều (13:30 - 17:30)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
-('PC0005', '2026-12-03', N'Ca tối (18:00 - 21:00)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
--- Ngày 13/12/2026
-('PC0006', '2026-12-04', N'Ca sáng (07:30 - 11:30)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
-('PC0007', '2026-12-04', N'Ca chiều (13:30 - 17:30)','NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
-('PC0008', '2026-12-04', N'Ca tối (18:00 - 21:00)','NV0004', N'Đã phân công', N'Trực quầy thu ngân');
+-- 06/12/2026
+('PC0009', '2026-12-06', N'Ca sáng (07:30 - 11:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0010', '2026-12-06', N'Ca chiều (13:30 - 17:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0011', '2026-12-06', N'Ca tối (18:00 - 21:00)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+
+-- 07/12/2026
+('PC0012', '2026-12-07', N'Ca sáng (07:30 - 11:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0013', '2026-12-07', N'Ca chiều (13:30 - 17:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0014', '2026-12-07', N'Ca tối (18:00 - 21:00)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+
+-- 08/12/2026
+('PC0015', '2026-12-08', N'Ca sáng (07:30 - 11:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0016', '2026-12-08', N'Ca chiều (13:30 - 17:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0017', '2026-12-08', N'Ca tối (18:00 - 21:00)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+
+-- 09/12/2026
+('PC0018', '2026-12-09', N'Ca sáng (07:30 - 11:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0019', '2026-12-09', N'Ca chiều (13:30 - 17:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0020', '2026-12-09', N'Ca tối (18:00 - 21:00)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+
+-- 10/12/2026
+('PC0021', '2026-12-10', N'Ca sáng (07:30 - 11:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0022', '2026-12-10', N'Ca chiều (13:30 - 17:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0023', '2026-12-10', N'Ca tối (18:00 - 21:00)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+
+-- 11/12/2026
+('PC0024', '2026-12-11', N'Ca sáng (07:30 - 11:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0025', '2026-12-11', N'Ca chiều (13:30 - 17:30)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân'),
+('PC0026', '2026-12-11', N'Ca tối (18:00 - 21:00)', 'NV0004', N'Đã phân công', N'Trực quầy thu ngân');
 GO
 
 
