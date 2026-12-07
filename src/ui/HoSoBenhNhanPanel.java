@@ -4,7 +4,6 @@ import connectDB.ConnectDB;
 import dao.BenhNhan_DAO;
 import dao.HoSoBenhNhan_DAO;
 import dao.KeHoachDieuTri_DAO;
-import dao.NhanVien_DAO;
 import model.*;
 import utils.GiaoDienStyle;
 
@@ -58,7 +57,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
     private JButton btnChonBN;
     private JButton btnThemBenhNhan;
     private JButton btnLuu;
-    private JButton btnXoa;
+    //private JButton btnXoa;
     private JButton btnHuy;
     private JButton btnXemChiTiet;
 
@@ -68,15 +67,11 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
     private final HoSoBenhNhan_DAO hoSoDAO = new HoSoBenhNhan_DAO();
     private final BenhNhan_DAO benhNhanDAO = new BenhNhan_DAO();
     private final KeHoachDieuTri_DAO keHoachDAO = new KeHoachDieuTri_DAO();
-    private final NhanVien_DAO nhanVienDAO = new NhanVien_DAO();
     private final LichHenDAO lichHenDAO = new LichHenDAO();
     private List<DichVu> dsDichVuTuLichHen = new ArrayList<>();
 
-    private String tenNVHienTai = "";
     private String maHoSoDangChon = "";
     private String maBenhNhanDangChon = "";
-    private String maNhanVienDangChon = "";
-    private String maKeHoachDangChon = "";
     private String maBenhNhanTuCheckIn = "";
 
     private boolean dangThemMoi = false;
@@ -84,12 +79,6 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
 
     public HoSoBenhNhanPanel(String maNVHienTai) {
         this.maNVHienTai = maNVHienTai;
-
-        NhanVien nv = nhanVienDAO.getNhanVienTheoMa(maNVHienTai);
-
-        if (nv != null) {
-            tenNVHienTai = nv.getHoTen();
-        }
 
         khoiTaoPanel();
     }
@@ -253,7 +242,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         btnChonBN.setEnabled(false);
         btnThemBenhNhan.setEnabled(true);
         btnLuu.setEnabled(false);
-        btnXoa.setEnabled(false);
+        //btnXoa.setEnabled(false);
     }
     private JPanel taoPanelChiTiet() {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
@@ -336,13 +325,11 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         btnChonBN = GiaoDienStyle.taoNut("Chọn bệnh nhân", BLUE, 13);
         btnThemBenhNhan = GiaoDienStyle.taoNut("Thêm bệnh nhân", GREEN, 13);
         btnLuu = GiaoDienStyle.taoNut("Lưu", GREEN, 13);
-        btnXoa = GiaoDienStyle.taoNut("Xóa", RED, 13);
+        //btnXoa = GiaoDienStyle.taoNut("Xóa", RED, 13);
         btnHuy = GiaoDienStyle.taoNut("Làm mới", MUTED, 13);
         btnXemChiTiet = GiaoDienStyle.taoNut("Xem chi tiết", BLUE, 13);
 
-        JButton[] dsNut = {
-                btnChonBN,btnThemBenhNhan, btnLuu, btnXoa, btnHuy, btnXemChiTiet
-        };
+        JButton[] dsNut = {btnChonBN,btnThemBenhNhan, btnLuu, btnHuy, btnXemChiTiet};
 
         for (JButton nut : dsNut) {
             nut.setFont(new Font("Arial", Font.BOLD, 13));
@@ -353,14 +340,14 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         btnChonBN.setPreferredSize(new Dimension(130, 36));
         btnThemBenhNhan.setPreferredSize(new Dimension(145, 36));
         btnLuu.setPreferredSize(new Dimension(100, 36));
-        btnXoa.setPreferredSize(new Dimension(100, 36));
+       // btnXoa.setPreferredSize(new Dimension(100, 36));
         btnHuy.setPreferredSize(new Dimension(115, 36));
         btnXemChiTiet.setPreferredSize(new Dimension(125, 36));
 
         pnlNut.add(btnChonBN);
         pnlNut.add(btnThemBenhNhan);
         pnlNut.add(btnLuu);
-        pnlNut.add(btnXoa);
+       // pnlNut.add(btnXoa);
         pnlNut.add(btnHuy);
         pnlNut.add(btnXemChiTiet);
 
@@ -383,10 +370,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
 
                 // Chỉ cảnh báo khi đang thêm hồ sơ mới
                 // và chưa chọn bệnh nhân
-                if (dangThemMoi
-                        && (maBenhNhanTuCheckIn == null
-                        || maBenhNhanTuCheckIn.trim().isEmpty())
-                        && !daHienCanhBao) {
+                if (dangThemMoi && (maBenhNhanTuCheckIn == null || maBenhNhanTuCheckIn.trim().isEmpty()) && !daHienCanhBao) {
 
                     daHienCanhBao = true;
 
@@ -435,7 +419,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         btnThemBenhNhan.addActionListener(this);
         btnXemChiTiet.addActionListener(this);
         btnLuu.addActionListener(this);
-        btnXoa.addActionListener(this);
+        //btnXoa.addActionListener(this);
         btnHuy.addActionListener(this);
         tblHoSo.addMouseListener(this);
     }
@@ -456,9 +440,9 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         else if (source == btnXemChiTiet) {
             xemChiTiet();
         }
-        else if (source == btnXoa) {
-            xoaHoSo();
-        }
+//        else if (source == btnXoa) {
+//            xoaHoSo();
+//        }
         else if (source == btnHuy) {
             xoaForm();
             tblHoSo.clearSelection();
@@ -491,16 +475,13 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
 
             Object[] row = {
                     maHS,
-                    hs.getMaBenhNhan() == null
-                            ? "" : hs.getMaBenhNhan().getMaBenhNhan(),
+                    hs.getMaBenhNhan() == null ? "" : hs.getMaBenhNhan().getMaBenhNhan(),
 
-                    hs.getMaNV() == null
-                            ? "" : hs.getMaNV().getHoTen(),
+                    hs.getMaNV() == null ? "" : hs.getMaNV().getHoTen(),
 
                     mapMaKeHoach.getOrDefault(maHS, ""),
 
-                    hs.getNgayKham() == null
-                            ? "" : hs.getNgayKham().toString(),
+                    hs.getNgayKham() == null ? "" : hs.getNgayKham().toString(),
 
                     hs.getTinhTrangRangMieng(),
                     hs.getChanDoan(),
@@ -518,15 +499,6 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         }
     }
 
-    private String layTenBenhNhan(HoSoBenhNhan hs) {
-        return hs.getMaBenhNhan() == null ? "" : hs.getMaBenhNhan().getHoTen();
-    }
-
-    private String layTenNhanVien(HoSoBenhNhan hs) {
-        return hs.getMaNV() == null ? "" : hs.getMaNV().getHoTen();
-    }
-
-
 
     // ===================== CHỌN HỒ SƠ =====================
 
@@ -542,15 +514,12 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
 
         maHoSoDangChon = layGiaTriBang(modelRow, 0);
         maBenhNhanDangChon = layGiaTriBang(modelRow, 1);
-        maNhanVienDangChon = layGiaTriBang(modelRow, 2);
-        maKeHoachDangChon = layGiaTriBang(modelRow, 3);
-
         hienThiChiTiet(modelRow);
 
         btnChonBN.setEnabled(false);
         btnThemBenhNhan.setEnabled(false);
         btnLuu.setEnabled(true);
-        btnXoa.setEnabled(true);
+        //btnXoa.setEnabled(true);
 
         dangThemMoi = false;
         khoaForm(false);
@@ -685,7 +654,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
 
         btnThemBenhNhan.setEnabled(true);
         btnLuu.setEnabled(false);
-        btnXoa.setEnabled(false);
+       // btnXoa.setEnabled(false);
         btnChonBN.setEnabled(false);
     }
 
@@ -902,8 +871,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
             bn.setMaBenhNhan(maBN);
 
             // Lấy lại hồ sơ đang chọn theo mã bệnh nhân
-            List<HoSoBenhNhan> dsHoSo =
-                    hoSoDAO.getHoSoTheoMaBenhNhan(maBenhNhanDangChon);
+            List<HoSoBenhNhan> dsHoSo = hoSoDAO.getHoSoTheoMaBenhNhan(maBenhNhanDangChon);
 
             NhanVien nv = null;
 
@@ -965,13 +933,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         } catch (Exception ex) {
             ex.printStackTrace();
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Lỗi khi cập nhật hồ sơ: " + ex.getMessage(),
-                    "Lỗi",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
+            JOptionPane.showMessageDialog(this, "Lỗi khi cập nhật hồ sơ: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);}
     }
 
     private boolean kiemTraDuLieu() {
@@ -980,10 +942,7 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
             return false;
         }
 
-        LocalDate ngayKham = dcNgayKham.getDate()
-                .toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate();
+        LocalDate ngayKham = dcNgayKham.getDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
         if (ngayKham.isAfter(LocalDate.now())) {
             hienThiCanhBao("Ngày khám không được lớn hơn ngày hiện tại.");
@@ -1034,65 +993,63 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         if (value == null || value.trim().isEmpty()) {
             return null;
         }
-
         return value.trim();
     }
 
 
-    private void xoaHoSo() {
-        if (maHoSoDangChon == null || maHoSoDangChon.isEmpty()) {
-            hienThiCanhBao("Vui lòng chọn hồ sơ cần xóa.");
-            return;
-        }
-
-        int confirm = JOptionPane.showConfirmDialog(
-                this,
-                "Bạn có chắc chắn muốn xóa hồ sơ "
-                        + maHoSoDangChon + "?",
-                "Xác nhận xóa",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-        );
-
-        if (confirm != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        try {
-            boolean thanhCong = hoSoDAO.delete(maHoSoDangChon);
-
-            if (thanhCong) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Xóa hồ sơ thành công!",
-                        "Thông báo",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
-
-                taiDanhSachHoSo();
-                xoaForm();
-                tblHoSo.clearSelection();
-                datTrangThaiBanDau();
-            } else {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Không thể xóa hồ sơ.",
-                        "Lỗi",
-                        JOptionPane.ERROR_MESSAGE
-                );
-            }
-
-        } catch (Exception ex) {
-            ex.printStackTrace();
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Xóa hồ sơ thất bại: " + ex.getMessage(),
-                    "Lỗi",
-                    JOptionPane.ERROR_MESSAGE
-            );
-        }
-    }
+//    private void xoaHoSo() {
+//        if (maHoSoDangChon == null || maHoSoDangChon.isEmpty()) {
+//            hienThiCanhBao("Vui lòng chọn hồ sơ cần xóa.");
+//            return;
+//        }
+//        int confirm = JOptionPane.showConfirmDialog(
+//                this,
+//                "Bạn có chắc chắn muốn xóa hồ sơ "
+//                        + maHoSoDangChon + "?",
+//                "Xác nhận xóa",
+//                JOptionPane.YES_NO_OPTION,
+//                JOptionPane.QUESTION_MESSAGE
+//        );
+//
+//        if (confirm != JOptionPane.YES_OPTION) {
+//            return;
+//        }
+//
+//        try {
+//            boolean thanhCong = hoSoDAO.delete(maHoSoDangChon);
+//
+//            if (thanhCong) {
+//                JOptionPane.showMessageDialog(
+//                        this,
+//                        "Xóa hồ sơ thành công!",
+//                        "Thông báo",
+//                        JOptionPane.INFORMATION_MESSAGE
+//                );
+//
+//                taiDanhSachHoSo();
+//                xoaForm();
+//                tblHoSo.clearSelection();
+//                datTrangThaiBanDau();
+//            } else {
+//                JOptionPane.showMessageDialog(
+//                        this,
+//                        "Không thể xóa hồ sơ.",
+//                        "Lỗi",
+//                        JOptionPane.ERROR_MESSAGE
+//                );
+//            }
+//
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//
+//            JOptionPane.showMessageDialog(
+//                    this,
+//                    "Xóa hồ sơ thất bại: " + ex.getMessage(),
+//                    "Lỗi",
+//                    JOptionPane.ERROR_MESSAGE
+//            );
+//        }
+//    }
 
     private void xoaForm() {
         txtMaBenhNhan.setText("");
@@ -1112,8 +1069,6 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
 
         maHoSoDangChon = "";
         maBenhNhanDangChon = "";
-        maNhanVienDangChon = "";
-        maKeHoachDangChon = "";
         maBenhNhanTuCheckIn = "";
         maLichHenTuCheckIn = null;
         dsDichVuTuLichHen.clear();
@@ -1143,14 +1098,12 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         // Chỉ bật Lưu khi chọn hồ sơ cần sửa
         btnLuu.setEnabled(false);
 
-        btnXoa.setEnabled(false);
+       // btnXoa.setEnabled(false);
 
         khoaForm(true);
 
         maHoSoDangChon = "";
         maBenhNhanDangChon = "";
-        maNhanVienDangChon = "";
-        maKeHoachDangChon = "";
 
         dangThemMoi = false;
     }

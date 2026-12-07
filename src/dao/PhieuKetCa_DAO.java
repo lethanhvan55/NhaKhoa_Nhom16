@@ -193,29 +193,38 @@ public class PhieuKetCa_DAO {
     // =====================================================
     // LẤY DANH SÁCH HÓA ĐƠN TRONG CA
     // =====================================================
+
     public List<Object[]> layDanhSachHoaDonTrongCa(String maNV, LocalDateTime batDau, LocalDateTime ketThuc) {
 
         List<Object[]> danhSach = new ArrayList<>();
 
         String sql = """
-            SELECT
-                hd.MaHD,
-                hd.NgayLap,
-                hd.KieuThanhToan,
-                hd.TrangThai,
-                COALESCE(
-                    SUM(ct.SoLuong * ct.DonGia)
-                    * (1 - hd.ChietKhau / 100.0)
-                    * (1 + hd.VAT / 100.0),
-                    0
-                ) AS TongThanhToan
-            FROM HoaDon hd
-            LEFT JOIN ChiTietHoaDon ct ON hd.MaHD = ct.MaHD
-            WHERE hd.MaNV = ?
-              AND hd.NgayLap >= ?
-              AND hd.NgayLap <= ?
-            GROUP BY hd.MaHD, hd.NgayLap, hd.KieuThanhToan, hd.TrangThai, hd.ChietKhau, hd.VAT
-            ORDER BY hd.NgayLap
+        SELECT
+            hd.MaHD,
+            hd.NgayLap,
+            hd.KieuThanhToan,
+            hd.TrangThai,
+            COALESCE(
+                SUM(ct.SoLuong * ct.DonGia)
+                * (1 - hd.ChietKhau / 100.0)
+                * (1 + hd.VAT / 100.0),
+                0
+            ) AS TongThanhToan
+        FROM HoaDon hd
+        LEFT JOIN ChiTietHoaDon ct
+            ON hd.MaHD = ct.MaHD
+        WHERE hd.MaNV = ?
+          AND hd.TrangThai = N'Đã thanh toán'
+          AND hd.NgayLap >= ?
+          AND hd.NgayLap <= ?
+        GROUP BY
+            hd.MaHD,
+            hd.NgayLap,
+            hd.KieuThanhToan,
+            hd.TrangThai,
+            hd.ChietKhau,
+            hd.VAT
+        ORDER BY hd.NgayLap
         """;
 
         DateTimeFormatter dinhDangNgay = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -234,12 +243,15 @@ public class PhieuKetCa_DAO {
                     String maHD = rs.getString("MaHD").trim();
 
                     LocalDateTime ngayLap = rs.getTimestamp("NgayLap").toLocalDateTime();
+
                     String ngayLapHienThi = ngayLap.format(dinhDangNgay);
 
                     boolean kieuThanhToan = rs.getBoolean("KieuThanhToan");
+
                     String hinhThucThanhToan = kieuThanhToan ? "Chuyển khoản" : "Tiền mặt";
 
                     String trangThai = rs.getString("TrangThai");
+
                     double tongThanhToan = rs.getDouble("TongThanhToan");
 
                     danhSach.add(new Object[]{
@@ -258,6 +270,7 @@ public class PhieuKetCa_DAO {
 
         return danhSach;
     }
+
 
     // =====================================================
     // LẤY DANH SÁCH HÓA ĐƠN THEO NGÀY VÀ CA
