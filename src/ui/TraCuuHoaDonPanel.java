@@ -344,7 +344,7 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
             } catch (SQLException e) {
                 e.printStackTrace();
             }
-            double canThanhToan = hd.tinhTienSauGiam(tongTien) * (1 + hd.getThueVAT());
+            double canThanhToan = hd.tinhTongThanhToan(tongTien);
             modelHoaDon.addRow(new Object[] {
                     hd.getMaHD(),
                     maBN,
@@ -453,7 +453,7 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
 
             double tongTien = chiTietHoaDonDao.tinhTongTien(maHD);
             double tienSauGiam = hd.tinhTienSauGiam(tongTien);
-            double tongThanhToan = tienSauGiam * (1 + hd.getThueVAT());
+            double tongThanhToan = hd.tinhTongThanhToan(tongTien);
 
             lblTongTien.setText("Tổng tiền dịch vụ: " + dinhDangTien.format(tongTien) + " VNĐ" + " | Thanh toán: " + dinhDangTien.format(tongThanhToan) + " VNĐ");
 
