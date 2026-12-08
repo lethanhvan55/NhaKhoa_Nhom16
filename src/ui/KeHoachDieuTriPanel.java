@@ -32,7 +32,6 @@ import com.toedter.calendar.JDateChooser;
 import dao.KeHoachDieuTri_DAO;
 import dao.PhieuTienDoDieuTri_DAO;
 import model.KeHoachDieuTri;
-import model.DichVu;
 import utils.GiaoDienStyle;
 
 public class KeHoachDieuTriPanel extends JPanel implements ActionListener, MouseListener {
@@ -89,7 +88,7 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
         JPanel pnlDanhSach = taoKhuVucDanhSach();
         pnlChiTiet = taoKhuVucChiTiet();
 
-        pnlDanhSach.setPreferredSize(new Dimension(0, 380));
+        pnlDanhSach.setPreferredSize(new Dimension(0, 360));
 
         pnlNoiDungChinh.add(pnlDanhSach, BorderLayout.NORTH);
         pnlNoiDungChinh.add(pnlChiTiet, BorderLayout.CENTER);
@@ -98,7 +97,7 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
     }
 
     private JPanel taoKhuVucDanhSach() {
-        JPanel pnlDanhSach = new JPanel(new BorderLayout(0, 6));
+        JPanel pnlDanhSach = new JPanel(new BorderLayout(0, 8));
         pnlDanhSach.setBackground(mauNen);
 
         pnlDanhSach.add(taoBoLoc(), BorderLayout.NORTH);
@@ -126,73 +125,99 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
 
         JPanel pnlFormTimKiem = new JPanel(new GridBagLayout());
         pnlFormTimKiem.setBackground(mauTrang);
-        pnlFormTimKiem.setBorder(new EmptyBorder(8, 12, 10, 12));
+        pnlFormTimKiem.setBorder(new EmptyBorder(10, 14, 10, 14));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 6, 5, 12);
+        gbc.insets = new Insets(5, 6, 5, 10);
         gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        Dimension kichThuocChuan = new Dimension(170, 30);
+        Dimension kichThuocChuan = new Dimension(180, 32);
+        Font fontNhan = new Font("Segoe UI", Font.BOLD, 12);
+
+        JLabel lblTimKiem = new JLabel("Mã KH / BN:");
+        lblTimKiem.setFont(fontNhan);
+        lblTimKiem.setForeground(new Color(55, 70, 85));
+
+        JLabel lblTrangThai = new JLabel("Trạng thái:");
+        lblTrangThai.setFont(fontNhan);
+        lblTrangThai.setForeground(new Color(55, 70, 85));
+
+        JLabel lblTuNgay = new JLabel("Từ ngày:");
+        lblTuNgay.setFont(fontNhan);
+        lblTuNgay.setForeground(new Color(55, 70, 85));
+
+        JLabel lblDenNgay = new JLabel("Đến ngày:");
+        lblDenNgay.setFont(fontNhan);
+        lblDenNgay.setForeground(new Color(55, 70, 85));
 
         txtTimKiem = new JTextField();
         txtTimKiem.setPreferredSize(kichThuocChuan);
-        txtTimKiem.putClientProperty("JTextField.placeholderText", "Mã KH hoặc BN...");
+        txtTimKiem.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        txtTimKiem.putClientProperty("JTextField.placeholderText", "Nhập mã KH, mã BN hoặc tên...");
 
-        cboTrangThai = new JComboBox<>(new String[]{"Tất cả trạng thái", "Chưa thực hiện", "Đang thực hiện", "Hoàn thành", "Đã hủy"});
+        cboTrangThai = new JComboBox<>(new String[]{
+                "Tất cả trạng thái", "Chưa thực hiện", "Đang thực hiện", "Hoàn thành", "Đã hủy"
+        });
         cboTrangThai.setPreferredSize(kichThuocChuan);
+        cboTrangThai.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         cboTrangThai.setBackground(mauTrang);
 
         dcTuNgay = new JDateChooser();
         dcTuNgay.setDateFormatString("dd/MM/yyyy");
         dcTuNgay.setPreferredSize(kichThuocChuan);
+        dcTuNgay.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 
         dcDenNgay = new JDateChooser();
         dcDenNgay.setDateFormatString("dd/MM/yyyy");
         dcDenNgay.setPreferredSize(kichThuocChuan);
+        dcDenNgay.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 
-        btnThem = GiaoDienStyle.taoNut("+ Thêm kế hoạch", GiaoDienStyle.MAU_TEAL, 300);
-        btnLamMoi = GiaoDienStyle.taoNut("Làm mới", GiaoDienStyle.MAU_PHU, 142);
-        btnTimKiem = GiaoDienStyle.taoNut("Tìm kiếm", mauChuDao, 142);
+        // Ẩn nút Thêm kế hoạch theo yêu cầu
+        btnThem = GiaoDienStyle.taoNut("+ Thêm kế hoạch", GiaoDienStyle.MAU_TEAL, 140);
+        btnThem.setVisible(false);
 
+        btnLamMoi = GiaoDienStyle.taoNut("Làm mới", GiaoDienStyle.MAU_PHU, 115);
+        btnTimKiem = GiaoDienStyle.taoNut("Tìm kiếm", mauChuDao, 125);
+
+        // Hàng 1
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.0;
-        pnlFormTimKiem.add(new JLabel("Mã KH / BN:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.25;
+        pnlFormTimKiem.add(lblTimKiem, gbc);
+
+        gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 0.35;
         pnlFormTimKiem.add(txtTimKiem, gbc);
 
-        gbc.gridx = 2; gbc.weightx = 0.0;
-        pnlFormTimKiem.add(new JLabel("Trạng thái:"), gbc);
-        gbc.gridx = 3; gbc.weightx = 0.25;
+        gbc.gridx = 2; gbc.gridy = 0; gbc.weightx = 0.0;
+        pnlFormTimKiem.add(lblTrangThai, gbc);
+
+        gbc.gridx = 3; gbc.gridy = 0; gbc.weightx = 0.35;
         pnlFormTimKiem.add(cboTrangThai, gbc);
 
+        // Hàng 2
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0;
-        pnlFormTimKiem.add(new JLabel("Từ ngày:"), gbc);
-        gbc.gridx = 1; gbc.weightx = 0.25;
+        pnlFormTimKiem.add(lblTuNgay, gbc);
+
+        gbc.gridx = 1; gbc.gridy = 1; gbc.weightx = 0.35;
         pnlFormTimKiem.add(dcTuNgay, gbc);
 
-        gbc.gridx = 2; gbc.weightx = 0.0;
-        pnlFormTimKiem.add(new JLabel("Đến ngày:"), gbc);
-        gbc.gridx = 3; gbc.weightx = 0.25;
+        gbc.gridx = 2; gbc.gridy = 1; gbc.weightx = 0.0;
+        pnlFormTimKiem.add(lblDenNgay, gbc);
+
+        gbc.gridx = 3; gbc.gridy = 1; gbc.weightx = 0.35;
         pnlFormTimKiem.add(dcDenNgay, gbc);
 
-        JPanel pnlNutGroup = new JPanel(new GridBagLayout());
+        // Cụm nút hành động bên phải
+        JPanel pnlNutGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         pnlNutGroup.setBackground(mauTrang);
-        GridBagConstraints gbcBtn = new GridBagConstraints();
-        gbcBtn.insets = new Insets(2, 0, 2, 0);
-        gbcBtn.gridx = 0; gbcBtn.gridy = 0; gbcBtn.gridwidth = 2;
-        pnlNutGroup.add(btnThem, gbcBtn);
+        pnlNutGroup.add(btnLamMoi);
+        pnlNutGroup.add(btnTimKiem);
 
-        JPanel pnlHaiNutmDuoi = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
-        pnlHaiNutmDuoi.setBackground(mauTrang);
-        pnlHaiNutmDuoi.add(btnLamMoi);
-        pnlHaiNutmDuoi.add(btnTimKiem);
-
-        gbcBtn.gridy = 1; gbcBtn.gridwidth = 2;
-        gbcBtn.insets = new Insets(4, 0, 0, 0);
-        pnlNutGroup.add(pnlHaiNutmDuoi, gbcBtn);
-
-        gbc.gridx = 4; gbc.gridy = 0; gbc.gridheight = 2; gbc.weightx = 0.3;
-        gbc.anchor = GridBagConstraints.CENTER;
+        gbc.gridx = 4;
+        gbc.gridy = 0;
+        gbc.gridheight = 2;
+        gbc.weightx = 0.0;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.anchor = GridBagConstraints.EAST;
         pnlFormTimKiem.add(pnlNutGroup, gbc);
 
         pnlBoLoc.add(pnlFormTimKiem, BorderLayout.CENTER);
@@ -397,9 +422,8 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
         } else if (source.equals(btnXoa)) {
             xuLyXoaKeHoach();
         } else if (source.equals(btnTheoDoiTienDo)) {
-        xuLyTheoDoiTienDo();
-    }
-
+            xuLyTheoDoiTienDo();
+        }
     }
 
     @Override
@@ -591,25 +615,30 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
         lblGiaTriTrangThai.setText(String.valueOf(modelKeHoach.getValueAt(row, 7)));
         modelDichVu.setRowCount(0);
         try {
-            List<Map<String, Object>> dsCT = khDao.getChiTietDichVuTheoMaKeHoach(maKH);
+        	List<Map<String, Object>> dsCT = khDao.getChiTietDichVuTheoMaKeHoach(maKH);
             int stt = 1;
             if (dsCT != null && !dsCT.isEmpty()) {
                 for (Map<String, Object> ct : dsCT) {
                     int soLuong = Integer.parseInt(String.valueOf(ct.get("SoLuong")));
-
                     double donGia = Double.parseDouble(String.valueOf(ct.get("DonGia")));
-
                     double thanhTien = Double.parseDouble(String.valueOf(ct.get("ThanhTien")));
-                    modelDichVu.addRow(new Object[]{stt++, ct.get("MaDV"), ct.get("TenDV"), soLuong, String.format("%,.0f", donGia), String.format("%,.0f", thanhTien)});
+                    modelDichVu.addRow(new Object[]{
+                            stt++,
+                            ct.get("MaDV"),
+                            ct.get("TenDV"),
+                            soLuong,
+                            String.format("%,.0f", donGia),
+                            String.format("%,.0f", thanhTien)
+                    });
                 }
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         }
 
         lblTongChiPhi.setText("Tổng chi phí dự kiến: " + modelKeHoach.getValueAt(row, 6) + " VNĐ  ");
     }
+
     private void xuLyTheoDoiTienDo() {
         int row = tblKeHoach.getSelectedRow();
 
@@ -629,8 +658,7 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
 
         PhieuTienDoDieuTri_DAO tienDoDAO = new PhieuTienDoDieuTri_DAO();
 
-        String maLichHen =
-                tienDoDAO.layMaLichHenMoiNhatTheoMaKeHoach(maKH);
+        String maLichHen = tienDoDAO.layMaLichHenMoiNhatTheoMaKeHoach(maKH);
 
         if (maLichHen == null) {
             JOptionPane.showMessageDialog(this, "Không tìm thấy lịch hẹn phù hợp để cập nhật tiến độ!", "Thông báo", JOptionPane.WARNING_MESSAGE);
@@ -638,10 +666,8 @@ public class KeHoachDieuTriPanel extends JPanel implements ActionListener, Mouse
         }
 
         FormTienDoDieuTriDialog dialog = new FormTienDoDieuTriDialog(parentFrame, maKH, maLichHen);
-
         dialog.setVisible(true);
 
-        // Cập nhật lại thông tin sau khi đóng màn hình tiến độ
         loadDanhSachKeHoachTuCSDL();
     }
 }
