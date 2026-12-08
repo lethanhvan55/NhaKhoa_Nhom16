@@ -160,13 +160,27 @@ public class HoSoBenhNhanPanel extends JPanel implements ActionListener, MouseLi
         tblHoSo = new JTable(modelTable);
         tblHoSo.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblHoSo.setRowHeight(28);
-        tblHoSo.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tblHoSo.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         // Cố định độ rộng tương đối giữa các cột
-        tblHoSo.getColumnModel().getColumn(2).setPreferredWidth(180); // Tên nhân viên
-        tblHoSo.getColumnModel().getColumn(3).setPreferredWidth(70);  // Mã KH
+        // Điều chỉnh độ rộng các cột theo tên cột
+        tblHoSo.getColumn("Mã hồ sơ").setPreferredWidth(80);
+        tblHoSo.getColumn("Mã BN").setPreferredWidth(85);
+        tblHoSo.getColumn("Tên Nhân Viên").setPreferredWidth(150);
+        tblHoSo.getColumn("Tình trạng răng miệng").setPreferredWidth(260);
+        tblHoSo.getColumn("Chẩn đoán").setPreferredWidth(232);
+        tblHoSo.getColumn("Phương pháp điều trị").setPreferredWidth(210);
+        tblHoSo.getColumn("SĐT người liên hệ").setPreferredWidth(165);
+        tblHoSo.getColumn("Ghi chú").setPreferredWidth(322);
         tblHoSo.setFillsViewportHeight(true);
 
         GiaoDienStyle.dinhDangBang(tblHoSo);
+        // ẨN CÁC CỘT KHÔNG MUỐN HIỂN THỊ
+        tblHoSo.removeColumn(tblHoSo.getColumn("Tiền sử bệnh"));
+        tblHoSo.removeColumn(tblHoSo.getColumn("Dị ứng"));
+        tblHoSo.removeColumn(tblHoSo.getColumn("Bệnh lý nền"));
+        tblHoSo.removeColumn(tblHoSo.getColumn("Người liên hệ"));
+        tblHoSo.removeColumn(tblHoSo.getColumn("Mã KH"));
+        tblHoSo.removeColumn(tblHoSo.getColumn("Ngày khám"));
 
         JScrollPane scrollTable = new JScrollPane(tblHoSo, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
 
