@@ -317,16 +317,16 @@ GO
 -- 15. CHI TIẾT HÓA ĐƠN
 -- =========================================================
 CREATE TABLE ChiTietHoaDon (
-                               MaHD CHAR(6) NOT NULL,
-                               MaDV CHAR(6) NOT NULL,
-                               SoLuong INT NOT NULL,
-                               DonGia DECIMAL(18,2) NOT NULL,
+MaHD CHAR(6) NOT NULL,
+MaDV CHAR(6) NOT NULL,
+SoLuong INT NOT NULL,
+DonGia DECIMAL(18,2) NOT NULL,
 
-                               CONSTRAINT PK_ChiTietHoaDon PRIMARY KEY (MaHD, MaDV),
-                               CONSTRAINT FK_CTHD_HoaDon FOREIGN KEY (MaHD) REFERENCES HoaDon(MaHD),
-                               CONSTRAINT FK_CTHD_DichVu FOREIGN KEY (MaDV) REFERENCES DichVu(MaDV),
-                               CONSTRAINT CK_CTHD_SoLuong CHECK (SoLuong > 0),
-                               CONSTRAINT CK_CTHD_DonGia CHECK (DonGia >= 0)
+CONSTRAINT PK_ChiTietHoaDon PRIMARY KEY (MaHD, MaDV),
+CONSTRAINT FK_CTHD_HoaDon FOREIGN KEY (MaHD) REFERENCES HoaDon(MaHD),
+CONSTRAINT FK_CTHD_DichVu FOREIGN KEY (MaDV) REFERENCES DichVu(MaDV),
+CONSTRAINT CK_CTHD_SoLuong CHECK (SoLuong > 0),
+CONSTRAINT CK_CTHD_DonGia CHECK (DonGia >= 0)
 );
 GO
 --=======================================================
@@ -334,13 +334,13 @@ GO
 --=======================================================
 
 CREATE TABLE ChiTietVatTu_DichVu (
-                                     MaVT CHAR(6) NOT NULL,
-                                     MaDV CHAR(6) NOT NULL,
-                                     SoLuongSuDung INT NOT NULL DEFAULT 1,
-                                     CONSTRAINT PK_ChiTietVatTu_DichVu PRIMARY KEY (MaVT, MaDV),
-                                     CONSTRAINT FK_ChiTietVatTu_DichVu_VatTu FOREIGN KEY (MaVT) REFERENCES VatTu(MaVT),
-                                     CONSTRAINT FK_ChiTietVatTu_DichVu_DichVu FOREIGN KEY (MaDV) REFERENCES DichVu(MaDV),
-                                     CONSTRAINT CK_ChiTietVatTu_DichVu_SoLuong CHECK (SoLuongSuDung > 0)
+MaVT CHAR(6) NOT NULL,
+MaDV CHAR(6) NOT NULL,
+SoLuongSuDung INT NOT NULL DEFAULT 1,
+CONSTRAINT PK_ChiTietVatTu_DichVu PRIMARY KEY (MaVT, MaDV),
+CONSTRAINT FK_ChiTietVatTu_DichVu_VatTu FOREIGN KEY (MaVT) REFERENCES VatTu(MaVT),
+CONSTRAINT FK_ChiTietVatTu_DichVu_DichVu FOREIGN KEY (MaDV) REFERENCES DichVu(MaDV),
+CONSTRAINT CK_ChiTietVatTu_DichVu_SoLuong CHECK (SoLuongSuDung > 0)
 );
 GO
 --=======================================================
@@ -348,17 +348,12 @@ GO
 --=======================================================
 
 CREATE TABLE ChiTietKhuyenMai (
-                                  MaKM CHAR(6) NOT NULL,
-                                  MaDV CHAR(6) NOT NULL,
+MaKM CHAR(6) NOT NULL,
+MaDV CHAR(6) NOT NULL,
 
-                                  CONSTRAINT PK_ChiTietKhuyenMai
-                                      PRIMARY KEY (MaKM, MaDV),
-
-                                  CONSTRAINT FK_CTKM_KhuyenMai
-                                      FOREIGN KEY (MaKM) REFERENCES KhuyenMai(MaKM),
-
-                                  CONSTRAINT FK_CTKM_DichVu
-                                      FOREIGN KEY (MaDV) REFERENCES DichVu(MaDV)
+CONSTRAINT PK_ChiTietKhuyenMai PRIMARY KEY (MaKM, MaDV),
+CONSTRAINT FK_CTKM_KhuyenMai FOREIGN KEY (MaKM) REFERENCES KhuyenMai(MaKM),
+CONSTRAINT FK_CTKM_DichVu FOREIGN KEY (MaDV) REFERENCES DichVu(MaDV)
 );
 GO
 
@@ -366,41 +361,20 @@ GO
 -- CHI TIẾT KẾ HOẠCH ĐIỀU TRỊ
 -- =========================================================
 CREATE TABLE ChiTietKeHoachDieuTri (
-                                       MaKeHoach CHAR(6) NOT NULL,
-                                       MaDV CHAR(6) NOT NULL,
-                                       SoLuong INT NOT NULL DEFAULT 1,
-                                       SoLuongDaThucHien INT NOT NULL DEFAULT 0,
-                                       DonGia DECIMAL(18,2) NOT NULL,
-                                       TrangThai NVARCHAR(30) NOT NULL DEFAULT N'Chưa thực hiện',
-                                       GhiChu NVARCHAR(500),
+MaKeHoach CHAR(6) NOT NULL,
+MaDV CHAR(6) NOT NULL,
+SoLuong INT NOT NULL DEFAULT 1,
+SoLuongDaThucHien INT NOT NULL DEFAULT 0,
+DonGia DECIMAL(18,2) NOT NULL,
+TrangThai NVARCHAR(30) NOT NULL DEFAULT N'Chưa thực hiện',
+GhiChu NVARCHAR(500),
 
-                                       CONSTRAINT PK_ChiTietKeHoachDieuTri
-                                           PRIMARY KEY (MaKeHoach, MaDV),
-
-                                       CONSTRAINT FK_CTKH_KeHoach
-                                           FOREIGN KEY (MaKeHoach)
-                                               REFERENCES KeHoachDieuTri(MaKeHoach),
-
-                                       CONSTRAINT FK_CTKH_DichVu
-                                           FOREIGN KEY (MaDV)
-                                               REFERENCES DichVu(MaDV),
-
-                                       CONSTRAINT CK_CTKH_SoLuong
-                                           CHECK (SoLuong > 0),
-
-                                       CONSTRAINT CK_CTKH_SoLuongDaThucHien
-                                           CHECK (
-                                               SoLuongDaThucHien >= 0
-                                                   AND SoLuongDaThucHien <= SoLuong
-                                               ),
-
-                                       CONSTRAINT CK_CTKH_TrangThai
-                                           CHECK (TrangThai IN (
-                                                                N'Chưa thực hiện',
-                                                                N'Đang thực hiện',
-                                                                N'Hoàn thành',
-                                                                N'Đã hủy'
-                                               ))
+CONSTRAINT PK_ChiTietKeHoachDieuTri PRIMARY KEY (MaKeHoach, MaDV),
+CONSTRAINT FK_CTKH_KeHoach FOREIGN KEY (MaKeHoach) REFERENCES KeHoachDieuTri(MaKeHoach),
+CONSTRAINT FK_CTKH_DichVu FOREIGN KEY (MaDV) REFERENCES DichVu(MaDV),
+CONSTRAINT CK_CTKH_SoLuong CHECK (SoLuong > 0),
+CONSTRAINT CK_CTKH_SoLuongDaThucHien CHECK (SoLuongDaThucHien >= 0 AND SoLuongDaThucHien <= SoLuong),
+CONSTRAINT CK_CTKH_TrangThai CHECK (TrangThai IN (N'Chưa thực hiện',N'Đang thực hiện',N'Hoàn thành',N'Đã hủy'))
 );
 GO
 
@@ -425,21 +399,18 @@ USE QL_NK;
 GO
 
 CREATE TABLE PhieuKetCa (
-                            MaPhieuKetCa CHAR(6) PRIMARY KEY,
-                            MaNV CHAR(6) NOT NULL,
-                            NgayLamViec DATE NOT NULL,
-                            CaLamViec NVARCHAR(50) NOT NULL,
-                            ThoiGianKetCa DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
-
-                            TongTienMat FLOAT NOT NULL DEFAULT 0,
-                            TongChuyenKhoan FLOAT NOT NULL DEFAULT 0,
-                            TongDoanhThu FLOAT NOT NULL DEFAULT 0,
-
-                            TienMatThucTe FLOAT NOT NULL,
-                            ChenhLech FLOAT NOT NULL DEFAULT 0,
-
-                            GhiChu NVARCHAR(500),
-                            CONSTRAINT CK_PhieuKetCa_MaPhieuKetCa CHECK (MaPhieuKetCa LIKE 'KC[0-9][0-9][0-9][0-9]'),
+MaPhieuKetCa CHAR(6) PRIMARY KEY,
+MaNV CHAR(6) NOT NULL,
+NgayLamViec DATE NOT NULL,
+CaLamViec NVARCHAR(50) NOT NULL,
+ThoiGianKetCa DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+TongTienMat FLOAT NOT NULL DEFAULT 0,
+TongChuyenKhoan FLOAT NOT NULL DEFAULT 0,
+TongDoanhThu FLOAT NOT NULL DEFAULT 0,
+TienMatThucTe FLOAT NOT NULL,
+ChenhLech FLOAT NOT NULL DEFAULT 0,
+GhiChu NVARCHAR(500),
+CONSTRAINT CK_PhieuKetCa_MaPhieuKetCa CHECK (MaPhieuKetCa LIKE 'KC[0-9][0-9][0-9][0-9]'),
 CONSTRAINT FK_PhieuKetCa_NhanVien FOREIGN KEY (MaNV) REFERENCES NhanVien(MaNV),
 CONSTRAINT UQ_PhieuKetCa_NhanVien_Ngay_Ca UNIQUE (MaNV, NgayLamViec, CaLamViec),
 CONSTRAINT CK_PhieuKetCa_Tien CHECK (TongTienMat >= 0 AND TongChuyenKhoan >= 0 AND TongDoanhThu >= 0 AND TienMatThucTe >= 0),

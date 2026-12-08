@@ -10,6 +10,8 @@ import java.awt.GridLayout;
 import java.awt.event.*;
 import java.sql.SQLException;
 import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 
@@ -22,6 +24,7 @@ import dao.HoaDonDao;
 import model.ChiTietHoaDon;
 import model.HoaDon;
 import utils.GiaoDienStyle;
+import utils.PhienDangNhap;
 
 public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseListener {
 
@@ -53,6 +56,7 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
     private JButton btnTimKiem;
     private JButton btnLamMoi;
     private JButton btnInHoaDon;
+    private JButton btnXuatPDF;
     private ChiTietHoaDon_DAO chiTietHoaDonDao ;
     private NumberFormat dinhDangTien = NumberFormat.getNumberInstance(Locale.of("vi", "VN"));
     private HoaDon hoaDonDangChon;
@@ -179,9 +183,13 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
         btnInHoaDon = taoNut("In hóa đơn");
         btnInHoaDon.setPreferredSize(new Dimension(120, 32));
 
+        btnXuatPDF = taoNut("Xuất PDF");
+        btnXuatPDF.setPreferredSize(new Dimension(120, 32));
+
         JPanel pnlNut = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         pnlNut.setBackground(mauNen);
         pnlNut.add(btnInHoaDon);
+        pnlNut.add(btnXuatPDF);
 
         JPanel pnlDuoi = new JPanel(new BorderLayout(5, 5));
         pnlDuoi.setBackground(mauNen);
@@ -240,6 +248,7 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
         btnTimKiem.addActionListener(this);
         btnLamMoi.addActionListener(this);
         btnInHoaDon.addActionListener(this);
+        btnXuatPDF.addActionListener(this);
 
         tblHoaDon.addMouseListener(this);
     }
@@ -254,12 +263,74 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
             xuLyLamMoi();
         } else if (nguon == btnInHoaDon) {
             xuLyInHoaDon();
-        }
+        }  else if (nguon == btnXuatPDF) {
+        xuLyXuatPDF();
+    }
     }
     private void xuLyTimKiem() {
         String tuKhoa = txtTimKiem.getText().trim();
-        List<HoaDon> ds = hoadonDAO.search(tuKhoa);
+        String trangThai = cboTrangThai.getSelectedItem().toString();
+
+        java.util.Date ngayBatDau = dchTuNgay.getDate();
+        java.util.Date ngayKetThuc = dchDenNgay.getDate();
+
+        List<HoaDon> ds;
+
+        // Có chọn ít nhất một ngày thì thực hiện lọc theo ngày
+        if (ngayBatDau != null || ngayKetThuc != null) {
+
+            if (ngayBatDau == null || ngayKetThuc == null) {
+                JOptionPane.showMessageDialog(this, "Vui lòng chọn đầy đủ từ ngày và đến ngày!");
+                return;
+            }
+
+            LocalDate tuNgay = ngayBatDau.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            LocalDate denNgay = ngayKetThuc.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            if (tuNgay.isAfter(denNgay)) {
+                JOptionPane.showMessageDialog(this, "Từ ngày không được lớn hơn đến ngày!");
+                return;
+            }
+
+            ds = hoadonDAO.locHoaDonTheoNgay(
+                    tuNgay,
+                    denNgay,
+                    PhienDangNhap.getMaNV(),
+                    laQuanLy()
+            );
+
+            // Lọc thêm từ khóa trên danh sách đã lấy theo ngày
+            if (!tuKhoa.isEmpty()) {
+                String tuKhoaLower = tuKhoa.toLowerCase();
+
+                ds.removeIf(hd -> !(hd.getMaHD() != null
+                                && hd.getMaHD().toLowerCase().contains(tuKhoaLower))
+                                && !(hd.getMaBenhNhan() != null
+                                && hd.getMaBenhNhan().getMaBenhNhan() != null
+                                && hd.getMaBenhNhan().getMaBenhNhan().toLowerCase().contains(tuKhoaLower))
+                                && !(hd.getMaBenhNhan() != null
+                                && hd.getMaBenhNhan().getHoTen() != null
+                                && hd.getMaBenhNhan().getHoTen().toLowerCase().contains(tuKhoaLower))
+                );
+            }
+
+        } else {
+            // Không chọn ngày thì tìm theo từ khóa như trước
+            if (laQuanLy()) {
+                ds = hoadonDAO.search(tuKhoa);
+            } else {
+                ds = hoadonDAO.searchTheoNhanVien(tuKhoa, PhienDangNhap.getMaNV());
+            }
+        }
+
+        // Lọc theo trạng thái
+        if (!trangThai.equals("Tất cả")) {
+            ds.removeIf(hd -> hd.getTrangThai() == null || !hd.getTrangThai().equalsIgnoreCase(trangThai));
+        }
+
         doDuLieuHoaDon(ds);
+        xoaThongTinChiTiet();
     }
     private void doDuLieuHoaDon(List<HoaDon> ds) {
         modelHoaDon.setRowCount(0);
@@ -308,46 +379,62 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
 
         HoaDonInPanel.previewHoaDon(hoaDonDangChon);
     }
+    private void xuLyXuatPDF() {
+        if (hoaDonDangChon == null) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn cần xuất PDF!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        HoaDonInPanel.xuatHoaDonPDF(hoaDonDangChon);
+    }
 
     private void taiDanhSachHoaDon() {
-        List<HoaDon> ds = hoadonDAO.search("");
+        List<HoaDon> ds;
+
+        if (laQuanLy()) {
+            ds = hoadonDAO.getAll();
+        } else {
+            ds = hoadonDAO.getHoaDonTheoNhanVien(PhienDangNhap.getMaNV());
+        }
+
         doDuLieuHoaDon(ds);
     }
     private void taiChiTietHoaDon(String maHD) {
         try {
-            List<HoaDon> dsHoaDon = hoadonDAO.getAll();
+            List<HoaDon> dsHoaDon;
+
+            if (laQuanLy()) {
+                dsHoaDon = hoadonDAO.getAll();
+            } else {
+                dsHoaDon = hoadonDAO.getHoaDonTheoNhanVien(PhienDangNhap.getMaNV());
+            }
+
             HoaDon hd = null;
 
             for (HoaDon hoaDon : dsHoaDon) {
-                if (hoaDon.getMaHD().equals(maHD)) {
+                if (hoaDon.getMaHD() != null && hoaDon.getMaHD().equalsIgnoreCase(maHD)) {
                     hd = hoaDon;
                     break;
                 }
             }
 
             if (hd == null) {
-                JOptionPane.showMessageDialog(this, "Không tìm thấy hóa đơn.");
+                JOptionPane.showMessageDialog(this, "Không tìm thấy hóa đơn hoặc bạn không có quyền xem hóa đơn này.", "Thông báo", JOptionPane.WARNING_MESSAGE);
+                xoaThongTinChiTiet();
                 return;
             }
 
             hoaDonDangChon = hd;
 
             lblMaHoaDon.setText(hd.getMaHD());
-            lblTenBenhNhan.setText(hd.getMaBenhNhan().getHoTen());
-            lblTenNhanVienChinh.setText(hd.getMaNV().getHoTen());
-            lblNgayLap.setText(
-                    hd.getNgayLap() == null
-                            ? ""
-                            : hd.getNgayLap().format(
-                            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
-                    )
-            );
+            lblTenBenhNhan.setText(hd.getMaBenhNhan() == null ? "" : hd.getMaBenhNhan().getHoTen());
+            lblTenNhanVienChinh.setText(hd.getMaNV() == null ? "" : hd.getMaNV().getHoTen());
+            lblNgayLap.setText(hd.getNgayLap() == null ? "" : hd.getNgayLap().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
             lblChietKhau.setText(dinhDangTien.format(hd.getChietKhau()) + "%");
-            lblTrangThai.setText(hd.getTrangThai());
-            lblSoDT.setText(hd.getMaBenhNhan().getSoDT());
+            lblTrangThai.setText(hd.getTrangThai() == null ? "" : hd.getTrangThai());
+            lblSoDT.setText(hd.getMaBenhNhan() == null ? "" : hd.getMaBenhNhan().getSoDT());
 
-            List<ChiTietHoaDon> dsChiTiet =
-                    chiTietHoaDonDao.getChiTietHoaDon(maHD);
+            List<ChiTietHoaDon> dsChiTiet = chiTietHoaDonDao.getChiTietHoaDon(maHD);
 
             modelDichVu.setRowCount(0);
 
@@ -368,24 +455,18 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
             double tienSauGiam = hd.tinhTienSauGiam(tongTien);
             double tongThanhToan = tienSauGiam * (1 + hd.getThueVAT());
 
-            lblTongTien.setText(
-                    "Tổng tiền dịch vụ: " + dinhDangTien.format(tongTien) + " VNĐ"
-                            + " | Thanh toán: " + dinhDangTien.format(tongThanhToan) + " VNĐ"
-            );
+            lblTongTien.setText("Tổng tiền dịch vụ: " + dinhDangTien.format(tongTien) + " VNĐ" + " | Thanh toán: " + dinhDangTien.format(tongThanhToan) + " VNĐ");
 
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Lỗi tải chi tiết hóa đơn: " + e.getMessage(),
-                    "Lỗi",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            JOptionPane.showMessageDialog(this, "Lỗi tải chi tiết hóa đơn: " + e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
     }
 
 
 
     private void xoaThongTinChiTiet() {
+        hoaDonDangChon = null;
+
         lblMaHoaDon.setText("");
         lblTenBenhNhan.setText("");
         lblTenNhanVienChinh.setText("");
@@ -393,8 +474,12 @@ public class TraCuuHoaDonPanel extends JPanel implements ActionListener, MouseLi
         lblChietKhau.setText("");
         lblTrangThai.setText("");
         lblSoDT.setText("");
+
         modelDichVu.setRowCount(0);
         lblTongTien.setText("Tổng tiền dịch vụ: 0 VNĐ");
+    }
+    private boolean laQuanLy() {
+        return "Quản lý".equalsIgnoreCase(PhienDangNhap.getQuyen());
     }
 
     @Override

@@ -71,5 +71,6 @@
     <orderEntry type="library" name="javafx.controls" level="project" />
     <orderEntry type="library" name="javafx.fxml" level="project" />
     <orderEntry type="library" name="javafx.graphics" level="project" />
+    <orderEntry type="library" name="openpdf-2.0.3" level="project" />
   </component>
 </module>

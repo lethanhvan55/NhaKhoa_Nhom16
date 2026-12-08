@@ -75,6 +75,45 @@ public class HoaDonDao {
 
         return list;
     }
+    private HoaDon mapResultSetToHoaDon(ResultSet rs) throws SQLException {
+        BenhNhan bn = new BenhNhan();
+        bn.setMaBenhNhan(rs.getString("MaBenhNhan").trim());
+        bn.setHoTen(rs.getString("TenBenhNhan"));
+        bn.setSoDT(rs.getString("SoDT"));
+
+        NhanVien nv = new NhanVien();
+        nv.setMaNV(rs.getString("MaNV").trim());
+        nv.setHoTen(rs.getString("TenNhanVien"));
+
+        LichHen lh = new LichHen();
+        String maLichHen = rs.getString("MaLichHen");
+        if (maLichHen != null) {
+            lh.setMaLichHen(maLichHen.trim());
+        }
+
+        HoaDon hd = new HoaDon();
+        hd.setMaHD(rs.getString("MaHD").trim());
+        hd.setMaBenhNhan(bn);
+        hd.setMaNV(nv);
+        hd.setMaLichHen(lh);
+
+        Timestamp ngayLap = rs.getTimestamp("NgayLap");
+        hd.setNgayLap(ngayLap == null ? null : ngayLap.toLocalDateTime());
+
+        hd.setChietKhau(rs.getDouble("ChietKhau"));
+        hd.setThueVAT(rs.getDouble("VAT"));
+        hd.setKieuThanhToan(rs.getBoolean("KieuThanhToan"));
+        hd.setTrangThai(rs.getString("TrangThai"));
+
+        String maKM = rs.getString("MaKM");
+        if (maKM != null) {
+            KhuyenMai km = new KhuyenMai();
+            km.setMaKM(maKM.trim());
+            hd.setMaKM(km);
+        }
+
+        return hd;
+    }
     public HoaDon getByMaHD(String maHD) {
         if (maHD == null || maHD.trim().isEmpty()) {
             return null;
@@ -86,6 +125,37 @@ public class HoaDonDao {
             if (hd.getMaHD() != null && hd.getMaHD().trim().equalsIgnoreCase(maHD.trim())) {
                 return hd;
             }
+        }
+
+        return null;
+    }
+    public HoaDon getByMaHDTheoNhanVien(String maHD, String maNV) {
+        if (maHD == null || maHD.trim().isEmpty() || maNV == null || maNV.trim().isEmpty()) {
+            return null;
+        }
+
+        String sql = "SELECT hd.MaHD, hd.MaBenhNhan, bn.HoTen AS TenBenhNhan, bn.SoDT, " +
+                "hd.MaNV, nv.HoTen AS TenNhanVien, hd.MaLichHen, hd.NgayLap, " +
+                "hd.ChietKhau, hd.VAT, hd.MaKM, hd.KieuThanhToan, hd.TrangThai " +
+                "FROM HoaDon hd " +
+                "JOIN BenhNhan bn ON hd.MaBenhNhan = bn.MaBenhNhan " +
+                "JOIN NhanVien nv ON hd.MaNV = nv.MaNV " +
+                "WHERE hd.MaHD = ? AND hd.MaNV = ?";
+
+        try (Connection con = ConnectDB.getInstance().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, maHD.trim());
+            ps.setString(2, maNV.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapResultSetToHoaDon(rs);
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
 
         return null;
@@ -152,6 +222,55 @@ public class HoaDonDao {
 
         return list;
     }
+
+    public List<HoaDon> locHoaDonTheoNgay(LocalDate tuNgay, LocalDate denNgay, String maNV, boolean laQuanLy) {
+        List<HoaDon> ds = new ArrayList<>();
+
+        String sql = "SELECT hd.MaHD, hd.MaBenhNhan, bn.HoTen AS TenBenhNhan, bn.SoDT, " +
+                "hd.MaNV, nv.HoTen AS TenNhanVien, hd.MaLichHen, hd.NgayLap, " +
+                "hd.ChietKhau, hd.VAT, hd.MaKM, hd.KieuThanhToan, hd.TrangThai " +
+                "FROM HoaDon hd " +
+                "JOIN BenhNhan bn ON hd.MaBenhNhan = bn.MaBenhNhan " +
+                "JOIN NhanVien nv ON hd.MaNV = nv.MaNV " +
+                "WHERE hd.NgayLap >= ? AND hd.NgayLap < DATEADD(DAY, 1, ?) " +
+                (laQuanLy ? "" : "AND hd.MaNV = ? ") +
+                "ORDER BY hd.NgayLap DESC";
+
+        if (tuNgay == null || denNgay == null) {
+            return ds;
+        }
+
+        if (tuNgay.isAfter(denNgay)) {
+            return ds;
+        }
+
+        try (Connection con = ConnectDB.getInstance().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setDate(1, java.sql.Date.valueOf(tuNgay));
+            ps.setDate(2, java.sql.Date.valueOf(denNgay));
+
+            if (!laQuanLy) {
+                if (maNV == null || maNV.trim().isEmpty()) {
+                    return ds;
+                }
+                ps.setString(3, maNV.trim());
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(mapResultSetToHoaDon(rs));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Lỗi lọc hóa đơn theo ngày: " + e.getMessage(), e);
+        }
+
+        return ds;
+    }
+
 
     public String sinhMaHDMoi(Connection con) throws SQLException {
         String sql = "SELECT MAX(TRY_CONVERT(INT, SUBSTRING(MaHD, 3, LEN(MaHD)))) AS SoLonNhat FROM HoaDon";
@@ -363,6 +482,76 @@ public class HoaDonDao {
             }
         }
     }
+    public List<HoaDon> getHoaDonTheoNhanVien(String maNV) {
+        List<HoaDon> ds = new ArrayList<>();
+
+        if (maNV == null || maNV.trim().isEmpty()) {
+            return ds;
+        }
+
+        String sql = "SELECT hd.MaHD, hd.MaBenhNhan, bn.HoTen AS TenBenhNhan, bn.SoDT, " +
+                "hd.MaNV, nv.HoTen AS TenNhanVien, hd.MaLichHen, hd.NgayLap, " +
+                "hd.ChietKhau, hd.VAT, hd.MaKM, hd.KieuThanhToan, hd.TrangThai " +
+                "FROM HoaDon hd " +
+                "JOIN BenhNhan bn ON hd.MaBenhNhan = bn.MaBenhNhan " +
+                "JOIN NhanVien nv ON hd.MaNV = nv.MaNV " +
+                "WHERE hd.MaNV = ? " +
+                "ORDER BY hd.MaHD DESC";
+
+        try (Connection con = ConnectDB.getInstance().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, maNV.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(mapResultSetToHoaDon(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return ds;
+    }
+    public List<HoaDon> searchTheoNhanVien(String keyword, String maNV) {
+        List<HoaDon> ds = new ArrayList<>();
+
+        if (maNV == null || maNV.trim().isEmpty()) {
+            return ds;
+        }
+
+        String sql = "SELECT hd.MaHD, hd.MaBenhNhan, bn.HoTen AS TenBenhNhan, bn.SoDT, " +
+                "hd.MaNV, nv.HoTen AS TenNhanVien, hd.MaLichHen, hd.NgayLap, " +
+                "hd.ChietKhau, hd.VAT, hd.MaKM, hd.KieuThanhToan, hd.TrangThai " +
+                "FROM HoaDon hd " +
+                "JOIN BenhNhan bn ON hd.MaBenhNhan = bn.MaBenhNhan " +
+                "JOIN NhanVien nv ON hd.MaNV = nv.MaNV " +
+                "WHERE hd.MaNV = ? " +
+                "AND (hd.MaHD LIKE ? OR hd.MaBenhNhan LIKE ? OR bn.HoTen LIKE ?) " +
+                "ORDER BY hd.MaHD DESC";
+
+        try (Connection con = ConnectDB.getInstance().getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            String tuKhoa = "%" + (keyword == null ? "" : keyword.trim()) + "%";
+
+            ps.setString(1, maNV.trim());
+            ps.setString(2, tuKhoa);
+            ps.setString(3, tuKhoa);
+            ps.setString(4, tuKhoa);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(mapResultSetToHoaDon(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return ds;
+    }
 // tvan sửa
     // Thống kê doanh thu theo tháng
     public Map<Integer, Double> getDoanhThuTheoThang(int nam) {
@@ -521,4 +710,5 @@ public class HoaDonDao {
 
         return ketQua;
     }
+
 }
