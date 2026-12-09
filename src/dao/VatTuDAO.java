@@ -1,3 +1,4 @@
+
 package dao;
 
 import model.VatTu;
@@ -13,7 +14,26 @@ import java.util.List;
 
 public class VatTuDAO {
 
-    // 1. Lấy toàn bộ danh sách vật tư (SELECT ALL)
+    // Đọc dữ liệu vật tư từ ResultSet
+    private VatTu docDuLieu(ResultSet rs) throws SQLException {
+        VatTu vt = new VatTu();
+
+        vt.setMaVT(rs.getString("MaVT").trim());
+        vt.setTenVatTu(rs.getString("TenVatTu"));
+        vt.setDonViTinh(rs.getString("DonViTinh"));
+        vt.setSoLuongTon(rs.getInt("SoLuongTon"));
+        vt.setSoLuongToiThieu(rs.getInt("SoLuongToiThieu"));
+
+        Date hsd = rs.getDate("HanSuDung");
+        vt.setHanSuDung(hsd != null ? hsd.toLocalDate() : null);
+
+        vt.setHinhAnh(rs.getString("HinhAnh"));
+        vt.setMoTa(rs.getString("MoTa"));
+
+        return vt;
+    }
+
+    // 1. Lấy toàn bộ danh sách vật tư
     public List<VatTu> getAll() throws SQLException {
         List<VatTu> danhSach = new ArrayList<>();
 
@@ -26,32 +46,14 @@ public class VatTuDAO {
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                VatTu vt = new VatTu();
-
-                vt.setMaVT(rs.getString("MaVT"));
-                vt.setTenVatTu(rs.getString("TenVatTu"));
-                vt.setDonViTinh(rs.getString("DonViTinh"));
-                vt.setSoLuongTon(rs.getInt("SoLuongTon"));
-                vt.setSoLuongToiThieu(rs.getInt("SoLuongToiThieu"));
-
-                Date hanSuDung = rs.getDate("HanSuDung");
-                if (hanSuDung != null) {
-                    vt.setHanSuDung(hanSuDung.toLocalDate());
-                } else {
-                    vt.setHanSuDung(null);
-                }
-
-                vt.setHinhAnh(rs.getString("HinhAnh"));
-                vt.setMoTa(rs.getString("MoTa"));
-
-                danhSach.add(vt);
+                danhSach.add(docDuLieu(rs));
             }
         }
 
         return danhSach;
     }
 
-    // 2. Tìm vật tư theo mã (SELECT BY ID)
+    // 2. Lấy vật tư theo mã
     public VatTu getById(String maVT) throws SQLException {
         String sql = "SELECT MaVT, TenVatTu, DonViTinh, SoLuongTon, "
                 + "SoLuongToiThieu, HanSuDung, HinhAnh, MoTa "
@@ -64,23 +66,7 @@ public class VatTuDAO {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    VatTu vt = new VatTu();
-
-                    vt.setMaVT(rs.getString("MaVT"));
-                    vt.setTenVatTu(rs.getString("TenVatTu"));
-                    vt.setDonViTinh(rs.getString("DonViTinh"));
-                    vt.setSoLuongTon(rs.getInt("SoLuongTon"));
-                    vt.setSoLuongToiThieu(rs.getInt("SoLuongToiThieu"));
-
-                    Date hanSuDung = rs.getDate("HanSuDung");
-                    vt.setHanSuDung(
-                            hanSuDung != null ? hanSuDung.toLocalDate() : null
-                    );
-
-                    vt.setHinhAnh(rs.getString("HinhAnh"));
-                    vt.setMoTa(rs.getString("MoTa"));
-
-                    return vt;
+                    return docDuLieu(rs);
                 }
             }
         }
@@ -88,7 +74,7 @@ public class VatTuDAO {
         return null;
     }
 
-    // 3. Thêm mới vật tư (INSERT)
+    // 3. Thêm vật tư
     public boolean insert(VatTu vt) throws SQLException {
         String sql = "INSERT INTO VatTu "
                 + "(MaVT, TenVatTu, DonViTinh, SoLuongTon, "
@@ -117,7 +103,7 @@ public class VatTuDAO {
         }
     }
 
-    // 4. Cập nhật thông tin vật tư (UPDATE)
+    // 4. Cập nhật vật tư
     public boolean update(VatTu vt) throws SQLException {
         String sql = "UPDATE VatTu SET "
                 + "TenVatTu = ?, DonViTinh = ?, SoLuongTon = ?, "
@@ -147,7 +133,7 @@ public class VatTuDAO {
         }
     }
 
-    // 5. Xóa vật tư theo mã (DELETE)
+    // 5. Xóa vật tư
     public boolean delete(String maVT) throws SQLException {
         String sql = "DELETE FROM VatTu WHERE MaVT = ?";
 
@@ -159,66 +145,105 @@ public class VatTuDAO {
             return ps.executeUpdate() > 0;
         }
     }
-    public List<VatTu> timKiem(String ma, String ten, String danhMuc, String trangThai) throws SQLException {
+
+    // 6. Tìm kiếm vật tư
+    public List<VatTu> timKiem(
+            String ma,
+            String ten,
+            String danhMuc,
+            String trangThai
+    ) throws SQLException {
+
         List<VatTu> danhSach = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT MaVT, TenVatTu, DonViTinh, SoLuongTon, SoLuongToiThieu, HanSuDung, HinhAnh, MoTa FROM VatTu WHERE 1=1");
 
-        if (ma != null && !ma.trim().isEmpty()) {
-            sql.append(" AND MaVT LIKE ?");
-        }
-        if (ten != null && !ten.trim().isEmpty()) {
-            sql.append(" AND TenVatTu LIKE ?");
-        }
-        if (danhMuc != null && !danhMuc.equals("Tất cả danh mục")) {
-            sql.append(" AND DonViTinh = ?");
+        StringBuilder sql = new StringBuilder(
+                "SELECT MaVT, TenVatTu, DonViTinh, SoLuongTon, "
+                        + "SoLuongToiThieu, HanSuDung, HinhAnh, MoTa "
+                        + "FROM VatTu WHERE 1=1 "
+        );
+
+        // Tìm mã hoặc tên vật tư
+        boolean coMa = ma != null && !ma.trim().isEmpty();
+        boolean coTen = ten != null && !ten.trim().isEmpty();
+
+        if (coMa || coTen) {
+            sql.append(" AND (");
+
+            if (coMa) {
+                sql.append("LTRIM(RTRIM(MaVT)) LIKE ? ");
+            }
+
+            if (coTen) {
+                if (coMa) {
+                    sql.append(" OR ");
+                }
+                sql.append("TenVatTu LIKE ? ");
+            }
+
+            sql.append(") ");
         }
 
-        try (Connection con = connectDB.ConnectDB.getConnection();
+        // Lọc đơn vị tính theo ComboBox danh mục hiện tại
+        if (danhMuc != null
+                && !danhMuc.trim().isEmpty()
+                && !danhMuc.equalsIgnoreCase("Tất cả danh mục")
+                && !danhMuc.equalsIgnoreCase("Tất cả")) {
+
+            sql.append(" AND DonViTinh = ? ");
+        }
+
+        try (Connection con = ConnectDB.getInstance().getConnection();
              PreparedStatement ps = con.prepareStatement(sql.toString())) {
 
             int index = 1;
-            if (ma != null && !ma.trim().isEmpty()) {
+
+            if (coMa) {
                 ps.setString(index++, "%" + ma.trim() + "%");
             }
-            if (ten != null && !ten.trim().isEmpty()) {
+
+            if (coTen) {
                 ps.setString(index++, "%" + ten.trim() + "%");
             }
-            if (danhMuc != null && !danhMuc.equals("Tất cả danh mục")) {
+
+            if (danhMuc != null
+                    && !danhMuc.trim().isEmpty()
+                    && !danhMuc.equalsIgnoreCase("Tất cả danh mục")
+                    && !danhMuc.equalsIgnoreCase("Tất cả")) {
+
                 ps.setString(index++, danhMuc);
             }
 
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    VatTu vt = new VatTu();
-                    vt.setMaVT(rs.getString("MaVT"));
-                    vt.setTenVatTu(rs.getString("TenVatTu"));
-                    vt.setDonViTinh(rs.getString("DonViTinh"));
-                    vt.setSoLuongTon(rs.getInt("SoLuongTon"));
-                    vt.setSoLuongToiThieu(rs.getInt("SoLuongToiThieu"));
-                    java.sql.Date hsd = rs.getDate("HanSuDung");
-                    vt.setHanSuDung(hsd != null ? hsd.toLocalDate() : null);
-                    vt.setHinhAnh(rs.getString("HinhAnh"));
-                    vt.setMoTa(rs.getString("MoTa"));
 
-                    // Xác định trạng thái kho
+                while (rs.next()) {
+                    VatTu vt = docDuLieu(rs);
+
                     int ton = vt.getSoLuongTon();
                     int min = vt.getSoLuongToiThieu();
-                    String tt = "Còn hàng";
+
+                    String tt;
+
                     if (ton <= 0) {
                         tt = "Hết hàng";
                     } else if (ton <= min) {
                         tt = "Tồn thấp";
+                    } else {
+                        tt = "Còn hàng";
                     }
 
-                    // Lọc theo trạng thái kho chọn trên giao diện
-                    if (trangThai == null || trangThai.equals("Tất cả") || tt.equalsIgnoreCase(trangThai)) {
+                    // Lọc trạng thái kho
+                    if (trangThai == null
+                            || trangThai.trim().isEmpty()
+                            || trangThai.equalsIgnoreCase("Tất cả")
+                            || trangThai.equalsIgnoreCase("Tất cả trạng thái")
+                            || tt.equalsIgnoreCase(trangThai.trim())) {
+
                         danhSach.add(vt);
                     }
                 }
             }
         }
+
         return danhSach;
     }
 }
-
-
